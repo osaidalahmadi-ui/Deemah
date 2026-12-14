@@ -1,0 +1,2628 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#517f6f">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="دِيمَة">
+    <meta name="application-name" content="دِيمَة">
+    <meta name="mobile-web-app-capable" content="yes">
+    <title>ديمة | متابعة الأوراد اليومية والحفظ والمراجعة</title>
+    <!-- أيقونة التطبيق وملف Manifest للتثبيت على الجوال والحاسب -->
+    <link id="app-icon-link" rel="icon" type="image/svg+xml">
+    <link id="apple-touch-icon-link" rel="apple-touch-icon">
+    <link id="pwa-manifest-link" rel="manifest">
+    <!-- تحميل خطوط عربية متنوعة للاختيار الحر -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@300;400;500;600;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- تحميل Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['var(--app-font-sans)', '"IBM Plex Sans Arabic"', 'sans-serif'],
+                        serif: ['var(--app-font-serif)', 'var(--app-font-sans)', '"IBM Plex Sans Arabic"', 'serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f3f7f5',
+                            100: '#e2ece7',
+                            200: '#c5d9d0',
+                            300: '#9dbdb0',
+                            400: '#729c8c',
+                            500: '#517f6f',
+                            600: '#3f6558',
+                            700: '#345248',
+                            800: '#2c433b',
+                            900: '#253731',
+                        },
+                        sand: {
+                            50: '#faf9f6',
+                            100: '#f3f1eb',
+                            200: '#e6e2d6',
+                            800: '#292824',
+                            900: '#1c1b18',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        :root {
+            --app-font-sans: "IBM Plex Sans Arabic";
+            --app-font-serif: "IBM Plex Sans Arabic";
+        }
+        html {
+            font-size: 16px;
+            line-height: 1.65;
+            font-family: var(--app-font-sans), "IBM Plex Sans Arabic", sans-serif;
+            -webkit-font-smoothing: antialiased;
+            scroll-behavior: smooth;
+        }
+        @media (min-width: 1024px) { html { font-size: 16.5px; } }
+
+        body { font-family: inherit; line-height: 1.65; letter-spacing: 0; }
+        h1, h2, h3, h4, .font-serif { font-family: var(--app-font-serif), var(--app-font-sans), "IBM Plex Sans Arabic", serif !important; line-height: 1.45 !important; letter-spacing: 0 !important; }
+        button, input, select, textarea { font-family: inherit; line-height: 1.5; }
+
+        *, *::before, *::after { box-sizing: border-box; }
+        html, body { max-width: 100%; overflow-x: hidden; margin: 0; padding: 0; }
+
+        select.custom-select {
+            appearance: none;
+            padding-right: 0.9rem;
+            padding-left: 2.75rem;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2364748b' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: left 0.9rem center;
+            background-size: 1rem 1rem;
+        }
+        .dark select.custom-select {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2394a3b8' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
+        }
+
+        input[type="number"].no-native-spin::-webkit-inner-spin-button,
+        input[type="number"].no-native-spin::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+        input[type="number"].no-native-spin { -moz-appearance: textfield; }
+
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(156, 163, 175, 0.4); border-radius: 9999px; }
+
+        /* تأثيرات وحركات محسّنة ناعمة */
+        .fade-in { animation: fadeIn 0.32s cubic-bezier(0.16, 1, 0.3, 1); }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ظهور متتابع للبطاقات */
+        .stagger-item {
+            opacity: 0;
+            animation: staggerUp 0.42s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .stagger-1 { animation-delay: 0.04s; }
+        .stagger-2 { animation-delay: 0.09s; }
+        .stagger-3 { animation-delay: 0.14s; }
+        .stagger-4 { animation-delay: 0.19s; }
+        .stagger-5 { animation-delay: 0.24s; }
+        .stagger-6 { animation-delay: 0.29s; }
+        @keyframes staggerUp {
+            from { opacity: 0; transform: translateY(14px) scale(0.99); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* حركة قطرات الديمة في الشعار */
+        .raindrop-1 { animation: dropPulse 2.4s infinite ease-in-out 0s; }
+        .raindrop-2 { animation: dropPulse 2.4s infinite ease-in-out 0.4s; }
+        .raindrop-3 { animation: dropPulse 2.4s infinite ease-in-out 0.8s; }
+        @keyframes dropPulse {
+            0%, 100% { opacity: 0.45; transform: translateY(0); }
+            50% { opacity: 1; transform: translateY(1.8px); }
+        }
+
+        /* بريق شريط التقدم اليومي */
+        .progress-shimmer {
+            position: relative;
+            overflow: hidden;
+        }
+        .progress-shimmer::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.38), transparent);
+            transform: translateX(100%);
+            animation: shimmerSlide 2.6s infinite ease-in-out;
+        }
+        @keyframes shimmerSlide {
+            100% { transform: translateX(-100%); }
+        }
+
+        /* توهج شارة الاكتمال */
+        .complete-glow {
+            animation: softGlow 2.2s infinite ease-in-out;
+        }
+        @keyframes softGlow {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(81, 127, 111, 0.35); }
+            50% { box-shadow: 0 0 0 7px rgba(81, 127, 111, 0); }
+        }
+
+        .card-hover {
+            transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.24s ease, border-color 0.24s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-2.5px);
+            box-shadow: 0 12px 26px -10px rgba(81, 127, 111, 0.16);
+        }
+        .task-row {
+            transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+        }
+        .task-row:hover {
+            transform: translateX(-2px);
+        }
+        .task-row:active { transform: scale(0.988); }
+        .btn-press { transition: transform 0.15s ease, background-color 0.2s ease, box-shadow 0.2s ease; }
+        .btn-press:active { transform: scale(0.96); }
+
+        /* تأثيرات إضافية مطورة */
+        .nav-item {
+            position: relative;
+            transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s ease, color 0.2s ease;
+        }
+        .nav-item:hover {
+            transform: translateX(-3px);
+        }
+        .nav-item:active {
+            transform: scale(0.98);
+        }
+        .checkbox-pop {
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .task-row:active .checkbox-pop {
+            transform: scale(0.85);
+        }
+        .task-row[aria-checked="true"] .checkbox-pop {
+            transform: scale(1.08);
+        }
+        .date-switch-icon {
+            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .date-switch-btn:hover .date-switch-icon {
+            transform: rotate(180deg);
+        }
+        .chart-bar-grow {
+            transform-origin: bottom;
+            animation: barGrow 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes barGrow {
+            from { transform: scaleY(0.1); opacity: 0.3; }
+            to { transform: scaleY(1); opacity: 1; }
+        }
+        .ambient-glow {
+            background-image: radial-gradient(circle at top left, rgba(81, 127, 111, 0.06), transparent 45%),
+                              radial-gradient(circle at bottom right, rgba(245, 158, 11, 0.04), transparent 45%);
+        }
+    </style>
+</head>
+<body class="bg-sand-50 ambient-glow text-slate-800 dark:bg-sand-900 dark:text-slate-100 font-sans antialiased transition-colors duration-200 min-h-screen">
+    <!-- القائمة الجانبية الثابتة -->
+    <aside class="bg-white dark:bg-sand-800 border-b lg:border-b-0 lg:border-l border-slate-200/80 dark:border-slate-700/60 lg:fixed lg:inset-y-0 lg:right-0 lg:w-64 xl:w-72 z-30 flex flex-col justify-between">
+        <div class="flex flex-col min-h-0 flex-1">
+            <!-- رأس القائمة الجانبية: الشعار وحالة المزامنة وزر الجوال -->
+            <div class="px-4 py-3 border-b border-slate-100 dark:border-slate-700/50 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-9 h-9 rounded-xl bg-brand-500 text-white flex items-center justify-center shadow-xs shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6.5 15a3.5 3.5 0 01-.42-6.975 5 5 0 019.67-1.275A4 4 0 0117.5 15h-11z"/>
+                            <path class="raindrop-1" stroke-linecap="round" d="M8.5 18l-.7 1.8"/>
+                            <path class="raindrop-2" stroke-linecap="round" d="M12 18l-.7 1.8"/>
+                            <path class="raindrop-3" stroke-linecap="round" d="M15.5 18l-.7 1.8"/>
+                        </svg>
+                    </div>
+                    <div class="min-w-0">
+                        <h1 class="text-base font-bold font-serif text-slate-900 dark:text-white leading-tight truncate">دِيمَة</h1>
+                        <p class="text-[10.5px] text-slate-500 dark:text-slate-400 truncate">أدومُها وإن قلّ</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <span id="cloud-sync-badge" title="حالة المزامنة السحابية" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 text-[10px] font-bold transition-colors">
+                        <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+                        <span class="hidden sm:inline">غير متزامن</span>
+                    </span>
+                    <button id="install-app-header-btn" onclick="triggerInstallApp()" class="hidden items-center gap-1 px-2.5 py-1 rounded-lg bg-brand-50 dark:bg-brand-900/40 text-brand-700 dark:text-brand-300 text-[10.5px] font-bold hover:bg-brand-100">
+                        <span>تثبيت</span>
+                    </button>
+                    <button id="mobile-menu-btn" type="button" aria-label="القائمة" class="lg:hidden p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- التاريخ الحالي بتصميم بطاقة أنيقة -->
+            <div class="px-3 py-2 border-b border-slate-100 dark:border-slate-700/50">
+                <div class="px-2.5 py-2 rounded-xl bg-gradient-to-l from-brand-50/80 via-sand-50 to-sand-50/70 dark:from-brand-900/25 dark:via-sand-900/40 dark:to-sand-900/30 border border-brand-200/50 dark:border-brand-800/30 flex items-center justify-between gap-2 transition-all duration-200 hover:border-brand-300/80 dark:hover:border-brand-700/50">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <span class="w-6 h-6 rounded-lg bg-white dark:bg-sand-800 text-brand-600 dark:text-brand-400 shadow-2xs border border-slate-200/60 dark:border-slate-700/60 flex items-center justify-center shrink-0">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                            </svg>
+                        </span>
+                        <span id="current-date-display" class="text-[11.5px] font-semibold text-slate-700 dark:text-slate-200 truncate">جاري تحميل التاريخ...</span>
+                    </div>
+                    <button onclick="toggleCalendarQuick()" title="تبديل التقويم بين الهجري والميلادي" class="date-switch-btn btn-press inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white dark:bg-sand-800 text-brand-700 dark:text-brand-300 border border-slate-200/80 dark:border-slate-700/80 shadow-2xs hover:bg-brand-50 dark:hover:bg-brand-900/40 text-[10.5px] font-bold shrink-0">
+                        <svg class="date-switch-icon w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                        </svg>
+                        <span id="calendar-type-badge">هجري</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- روابط التنقل -->
+            <nav id="sidebar-nav" class="hidden lg:flex flex-col px-2.5 py-2 space-y-0.5 overflow-y-auto flex-1 min-h-0">
+                <button data-nav="dashboard" class="nav-item flex items-center gap-2.5 px-3 py-1.5 rounded-xl text-sm font-medium transition-colors text-right">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+                    <span class="truncate">لوحة اليوم</span>
+                </button>
+
+                <div class="pt-2 pb-0.5 px-3 text-[11px] font-semibold text-slate-400 dark:text-slate-500">الأوراد الخمسة</div>
+
+                <button data-nav="quran" class="nav-item flex items-center gap-2.5 px-3 py-1.5 rounded-xl text-sm font-medium transition-colors text-right">
+                    <svg class="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                    <span class="truncate">الورد القرآني</span>
+                </button>
+
+                <button data-nav="sunnah" class="nav-item flex items-center gap-2.5 px-3 py-1.5 rounded-xl text-sm font-medium transition-colors text-right">
+                    <svg class="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+                    <span class="truncate">حفظ السنة</span>
+                </button>
+
+                <button data-nav="mutun" class="nav-item flex items-center gap-2.5 px-3 py-1.5 rounded-xl text-sm font-medium transition-colors text-right">
+                    <svg class="w-4 h-4 text-sky-600 dark:text-sky-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                    <span class="truncate">حفظ المتون العلمية</span>
+                </button>
+
+                <button data-nav="poetry" class="nav-item flex items-center gap-2.5 px-3 py-1.5 rounded-xl text-sm font-medium transition-colors text-right">
+                    <svg class="w-4 h-4 text-purple-600 dark:text-purple-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>
+                    <span class="truncate">حفظ الأشعار والقصائد</span>
+                </button>
+
+                <button data-nav="other" class="nav-item flex items-center gap-2.5 px-3 py-1.5 rounded-xl text-sm font-medium transition-colors text-right">
+                    <svg class="w-4 h-4 text-teal-600 dark:text-teal-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"></path></svg>
+                    <span class="truncate">أوراد أخرى</span>
+                </button>
+
+                <div class="pt-2 pb-0.5 px-3 text-[11px] font-semibold text-slate-400 dark:text-slate-500">المتابعة والنظام</div>
+
+                <button data-nav="stats" class="nav-item flex items-center gap-2.5 px-3 py-1.5 rounded-xl text-sm font-medium transition-colors text-right">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+                    <span class="truncate">إحصاءات عامة</span>
+                </button>
+
+                <button data-nav="settings" class="nav-item flex items-center gap-2.5 px-3 py-1.5 rounded-xl text-sm font-medium transition-colors text-right">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                    <span class="truncate">الإعدادات والتثبيت</span>
+                </button>
+            </nav>
+        </div>
+
+        <!-- تذييل القائمة الجانبية -->
+        <div class="hidden lg:block p-3 border-t border-slate-100 dark:border-slate-700/50">
+            <div class="bg-brand-50/70 dark:bg-brand-900/20 rounded-xl px-3 py-2.5 flex items-center justify-between gap-2">
+                <div>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400">سلسلة الالتزام الكامل</p>
+                    <p class="text-xs font-bold text-brand-700 dark:text-brand-300"><span id="sidebar-streak">٠</span> أيام متتالية</p>
+                </div>
+                <div class="w-8 h-8 rounded-lg bg-brand-100 dark:bg-brand-800/50 text-brand-600 dark:text-brand-300 flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.656 7.343A7.975 7.975 0 0120 13a7.975 7.975 0 01-2.343 5.657z"></path>
+                    </svg>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- المحتوى الرئيسي للتطبيق -->
+    <div class="lg:mr-64 xl:mr-72 min-h-screen flex flex-col">
+        <main class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 max-w-5xl mx-auto w-full">
+            <div id="app-content" class="w-full"></div>
+        </main>
+    </div>
+
+    <!-- حاوية الإشعارات (Toast) -->
+    <div id="toast-container" class="fixed bottom-4 left-4 z-50 flex flex-col gap-2 max-w-xs sm:max-w-sm pointer-events-none"></div>
+
+    <!-- نافذة التأكيد المخصصة -->
+    <div id="confirm-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white dark:bg-sand-800 rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 dark:border-slate-700 space-y-4">
+            <h3 id="modal-title" class="text-lg font-bold text-slate-900 dark:text-white">تأكيد</h3>
+            <p id="modal-message" class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed"></p>
+            <div class="flex justify-end gap-2 pt-2">
+                <button type="button" id="modal-cancel-btn" class="px-4 py-2 rounded-xl text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700">إلغاء</button>
+                <button type="button" id="modal-confirm-btn" class="px-5 py-2 rounded-xl text-sm font-semibold bg-brand-500 text-white hover:bg-brand-600">تأكيد</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة تعديل يوم من خطة السنة -->
+    <div id="edit-sunnah-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white dark:bg-sand-800 rounded-2xl max-w-lg w-full p-6 shadow-xl border border-slate-200 dark:border-slate-700 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-700/60 pb-3">
+                <h3 class="text-lg font-bold text-slate-900 dark:text-white">تعديل ورد اليوم</h3>
+                <button type="button" onclick="closeEditSunnahModal()" class="text-slate-400 hover:text-slate-600 text-lg font-bold px-2">✕</button>
+            </div>
+            <form id="edit-sunnah-form" onsubmit="saveEditedSunnahDay(event)" class="space-y-3">
+                <input type="hidden" name="dayIndex" id="edit-sunnah-index">
+                <div>
+                    <label class="block text-xs font-semibold mb-1">اليوم والتاريخ</label>
+                    <input type="text" name="dayLabel" id="edit-sunnah-label" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold mb-1">نوع اليوم</label>
+                    <select name="dayType" id="edit-sunnah-type" onchange="toggleEditSunnahFields()" class="custom-select w-full py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-sand-800 text-sm">
+                        <option value="regular">يوم حفظ وربط ومراجعة</option>
+                        <option value="sard">يوم سرد المحفوظ</option>
+                        <option value="rest">راحة واستدراك</option>
+                    </select>
+                </div>
+                <div id="edit-regular-fields" class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-amber-700 dark:text-amber-400 mb-1">الحفظ</label>
+                        <input type="text" name="hifz" id="edit-sunnah-hifz" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-amber-700 dark:text-amber-400 mb-1">الربط</label>
+                        <input type="text" name="rabt" id="edit-sunnah-rabt" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-amber-700 dark:text-amber-400 mb-1">المراجعة</label>
+                        <input type="text" name="murajaah" id="edit-sunnah-murajaah" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-sm">
+                    </div>
+                </div>
+                <div id="edit-sard-field" class="hidden">
+                    <label class="block text-xs font-semibold text-amber-700 dark:text-amber-400 mb-1">نطاق سرد المحفوظ</label>
+                    <input type="text" name="sard" id="edit-sunnah-sard" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-sm">
+                </div>
+                <div class="flex justify-end gap-2 pt-3">
+                    <button type="button" onclick="closeEditSunnahModal()" class="px-4 py-2 rounded-xl text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700">إلغاء</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-brand-500 text-white hover:bg-brand-600">حفظ التعديل</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * دالة تحويل جميع الأرقام الإنجليزية (0-9) إلى أرقام عربية مشرقية (٠-٩)
+         */
+        function toArabicDigits(input) {
+            if (input === null || input === undefined) return '';
+            const arabicNums = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+            return String(input).replace(/[0-9]/g, d => arabicNums[Number(d)]);
+        }
+
+        const STORAGE_KEY = 'deemah_app_state_v4';
+
+        const WEEKDAYS = [
+            { id: 6, name: 'السبت', short: 'سبت' },
+            { id: 0, name: 'الأحد', short: 'أحد' },
+            { id: 1, name: 'الاثنين', short: 'اثنين' },
+            { id: 2, name: 'الثلاثاء', short: 'ثلاثاء' },
+            { id: 3, name: 'الأربعاء', short: 'أربعاء' },
+            { id: 4, name: 'الخميس', short: 'خميس' },
+            { id: 5, name: 'الجمعة', short: 'جمعة' }
+        ];
+
+        // خطة الجمع بين الصحيحين الكاملة المرسلة من المستخدم
+        const DEFAULT_SUNNAH_PLAN = [
+            { dayLabel: 'الاثنين ٥ أكتوبر', type: 'regular', hifz: '١–٣', rabt: '—', murajaah: '—', sard: '' },
+            { dayLabel: 'الثلاثاء ٦ أكتوبر', type: 'regular', hifz: '٤–٦', rabt: '١–٣', murajaah: '—', sard: '' },
+            { dayLabel: 'الأربعاء ٧ أكتوبر', type: 'regular', hifz: '٧–١١', rabt: '٤–٦', murajaah: '١–٣', sard: '' },
+            { dayLabel: 'الخميس ٨ أكتوبر', type: 'regular', hifz: '١٢–٢١', rabt: '٧–١١', murajaah: '١–٦', sard: '' },
+            { dayLabel: 'الجمعة ٩ أكتوبر', type: 'regular', hifz: '٢٢–٣١', rabt: '١٢–٢١', murajaah: '١–١١', sard: '' },
+            { dayLabel: 'السبت ١٠ أكتوبر', type: 'sard', hifz: '', rabt: '', murajaah: '', sard: '١–٣١' },
+            { dayLabel: 'الأحد ١١ أكتوبر', type: 'rest', hifz: '', rabt: '', murajaah: '', sard: '' },
+
+            { dayLabel: 'الاثنين ١٢ أكتوبر', type: 'regular', hifz: '٣٢–٤١', rabt: '٢٢–٣١', murajaah: '٤–٢١', sard: '' },
+            { dayLabel: 'الثلاثاء ١٣ أكتوبر', type: 'regular', hifz: '٤٢–٤٨', rabt: '٣٢–٤١', murajaah: '٧–٣١', sard: '' },
+            { dayLabel: 'الأربعاء ١٤ أكتوبر', type: 'regular', hifz: '٤٩–٥٧', rabt: '٤٢–٤٨', murajaah: '١٢–٤١', sard: '' },
+            { dayLabel: 'الخميس ١٥ أكتوبر', type: 'regular', hifz: '٥٨–٦٠', rabt: '٤٩–٥٧', murajaah: '٢٢–٤٨', sard: '' },
+            { dayLabel: 'الجمعة ١٦ أكتوبر', type: 'regular', hifz: '٦١', rabt: '٥٨–٦٠', murajaah: '٣٢–٥٧', sard: '' },
+            { dayLabel: 'السبت ١٧ أكتوبر', type: 'sard', hifz: '', rabt: '', murajaah: '', sard: '١–٦١' },
+            { dayLabel: 'الأحد ١٨ أكتوبر', type: 'rest', hifz: '', rabt: '', murajaah: '', sard: '' },
+
+            { dayLabel: 'الاثنين ١٩ أكتوبر', type: 'regular', hifz: '٦١', rabt: '٦١', murajaah: '٤٢–٦٠', sard: '' },
+            { dayLabel: 'الثلاثاء ٢٠ أكتوبر', type: 'regular', hifz: '٦٢–٦٣', rabt: '٦١', murajaah: '٤٩–٦١', sard: '' },
+            { dayLabel: 'الأربعاء ٢١ أكتوبر', type: 'regular', hifz: '٦٤–٦٩', rabt: '٦٢–٦٣', murajaah: '٥٨–٦١', sard: '' },
+            { dayLabel: 'الخميس ٢٢ أكتوبر', type: 'regular', hifz: '٧٠', rabt: '٦٤–٦٩', murajaah: '٦١–٦٣', sard: '' },
+            { dayLabel: 'الجمعة ٢٣ أكتوبر', type: 'regular', hifz: '٧١–٧٤', rabt: '٧٠', murajaah: '٦١–٦٩', sard: '' },
+            { dayLabel: 'السبت ٢٤ أكتوبر', type: 'sard', hifz: '', rabt: '', murajaah: '', sard: '١–٧٤' },
+            { dayLabel: 'الأحد ٢٥ أكتوبر', type: 'rest', hifz: '', rabt: '', murajaah: '', sard: '' },
+
+            { dayLabel: 'الاثنين ٢٦ أكتوبر', type: 'regular', hifz: '٧٥', rabt: '٧١–٧٤', murajaah: '٦٢–٧٠', sard: '' },
+            { dayLabel: 'الثلاثاء ٢٧ أكتوبر', type: 'regular', hifz: '٧٦–٧٨', rabt: '٧٥', murajaah: '٦٤–٧٤', sard: '' },
+            { dayLabel: 'الأربعاء ٢٨ أكتوبر', type: 'regular', hifz: '٧٩–٨١', rabt: '٧٦–٧٨', murajaah: '٧٠–٧٥', sard: '' },
+            { dayLabel: 'الخميس ٢٩ أكتوبر', type: 'regular', hifz: '—', rabt: '٧٩–٨١', murajaah: '٧١–٧٨', sard: '' },
+            { dayLabel: 'الجمعة ٣٠ أكتوبر', type: 'sard', hifz: '', rabt: '', murajaah: '', sard: '١–٨١' },
+            { dayLabel: 'السبت ٣١ أكتوبر', type: 'rest', hifz: '', rabt: '', murajaah: '', sard: '' },
+            { dayLabel: 'الأحد ١ نوفمبر', type: 'rest', hifz: '', rabt: '', murajaah: '', sard: '' },
+
+            { dayLabel: 'الاثنين ٢ نوفمبر', type: 'regular', hifz: '٨٢–٩٢', rabt: '٧٩–٨١', murajaah: '٧١–٧٨', sard: '' },
+            { dayLabel: 'الثلاثاء ٣ نوفمبر', type: 'regular', hifz: '٩٣–١٠٠', rabt: '٨٢–٩٢', murajaah: '٧٥–٨١', sard: '' },
+            { dayLabel: 'الأربعاء ٤ نوفمبر', type: 'regular', hifz: '١٠١–١١٠', rabt: '٩٣–١٠٠', murajaah: '٧٦–٩٢', sard: '' },
+            { dayLabel: 'الخميس ٥ نوفمبر', type: 'regular', hifz: '١١١–١١٥', rabt: '١٠١–١١٠', murajaah: '٧٩–١٠٠', sard: '' },
+            { dayLabel: 'الجمعة ٦ نوفمبر', type: 'regular', hifz: '١١٦–١٢٢', rabt: '١١١–١١٥', murajaah: '٨٢–١١٠', sard: '' },
+            { dayLabel: 'السبت ٧ نوفمبر', type: 'sard', hifz: '', rabt: '', murajaah: '', sard: '٨٢–١٢٢' },
+            { dayLabel: 'الأحد ٨ نوفمبر', type: 'rest', hifz: '', rabt: '', murajaah: '', sard: '' },
+
+            { dayLabel: 'الاثنين ٩ نوفمبر', type: 'regular', hifz: '١٢٣–١٣٣', rabt: '١١٦–١٢٢', murajaah: '٩٣–١١٥', sard: '' },
+            { dayLabel: 'الثلاثاء ١٠ نوفمبر', type: 'regular', hifz: '١٣٤–١٤١', rabt: '١٢٣–١٣٣', murajaah: '١٠١–١٢٢', sard: '' },
+            { dayLabel: 'الأربعاء ١١ نوفمبر', type: 'regular', hifz: '١٤٢–١٤٩', rabt: '١٣٤–١٤١', murajaah: '١١١–١٣٣', sard: '' },
+            { dayLabel: 'الخميس ١٢ نوفمبر', type: 'regular', hifz: '١٥٠–١٥٥', rabt: '١٤٢–١٤٩', murajaah: '١١٦–١٤١', sard: '' },
+            { dayLabel: 'الجمعة ١٣ نوفمبر', type: 'regular', hifz: '١٥٦–١٦١', rabt: '١٥٠–١٥٥', murajaah: '١٢٣–١٤٩', sard: '' },
+            { dayLabel: 'السبت ١٤ نوفمبر', type: 'sard', hifz: '', rabt: '', murajaah: '', sard: '٨٢–١٦١' },
+            { dayLabel: 'الأحد ١٥ نوفمبر', type: 'rest', hifz: '', rabt: '', murajaah: '', sard: '' },
+
+            { dayLabel: 'الاثنين ١٦ نوفمبر', type: 'regular', hifz: '١٦٢–١٧٦', rabt: '١٥٦–١٦١', murajaah: '١٣٤–١٥٥', sard: '' },
+            { dayLabel: 'الثلاثاء ١٧ نوفمبر', type: 'regular', hifz: '١٧٧–١٨٤', rabt: '١٦٢–١٧٦', murajaah: '١٤٢–١٦١', sard: '' },
+            { dayLabel: 'الأربعاء ١٨ نوفمبر', type: 'regular', hifz: '١٨٥–١٨٨', rabt: '١٧٧–١٨٤', murajaah: '١٥٠–١٧٦', sard: '' },
+            { dayLabel: 'الخميس ١٩ نوفمبر', type: 'regular', hifz: '١٨٩–١٩٧', rabt: '١٨٥–١٨٨', murajaah: '١٥٦–١٨٤', sard: '' },
+            { dayLabel: 'الجمعة ٢٠ نوفمبر', type: 'regular', hifz: '١٩٨–٢٠٠', rabt: '١٨٩–١٩٧', murajaah: '١٦٢–١٨٨', sard: '' },
+            { dayLabel: 'السبت ٢١ نوفمبر', type: 'sard', hifz: '', rabt: '', murajaah: '', sard: '٨٢–٢٠٠' },
+            { dayLabel: 'الأحد ٢٢ نوفمبر', type: 'rest', hifz: '', rabt: '', murajaah: '', sard: '' },
+
+            { dayLabel: 'الاثنين ٢٣ نوفمبر', type: 'regular', hifz: '٢٠١–٢١١', rabt: '١٩٨–٢٠٠', murajaah: '١٧٧–١٩٧', sard: '' },
+            { dayLabel: 'الثلاثاء ٢٤ نوفمبر', type: 'regular', hifz: '٢١٢–٢٢٠', rabt: '٢٠١–٢١١', murajaah: '١٨٥–٢٠٠', sard: '' },
+            { dayLabel: 'الأربعاء ٢٥ نوفمبر', type: 'regular', hifz: '٢٢١–٢٢٥', rabt: '٢١٢–٢٢٠', murajaah: '١٨٩–٢١١', sard: '' },
+            { dayLabel: 'الخميس ٢٦ نوفمبر', type: 'regular', hifz: '—', rabt: '٢٢١–٢٢٥', murajaah: '١٩٨–٢٢٠', sard: '' },
+            { dayLabel: 'الجمعة ٢٧ نوفمبر', type: 'sard', hifz: '', rabt: '', murajaah: '', sard: '٨٢–٢٢٥' },
+            { dayLabel: 'السبت ٢٨ نوفمبر', type: 'rest', hifz: '', rabt: '', murajaah: '', sard: '' },
+            { dayLabel: 'الأحد ٢٩ نوفمبر', type: 'rest', hifz: '', rabt: '', murajaah: '', sard: '' },
+
+            { dayLabel: 'الاثنين ٣٠ نوفمبر', type: 'regular', hifz: '٢٢٦–٢٣٣', rabt: '٢٢١–٢٢٥', murajaah: '١٩٨–٢٢٠', sard: '' },
+            { dayLabel: 'الثلاثاء ١ ديسمبر', type: 'regular', hifz: '٢٣٤–٢٤٢', rabt: '٢٢٦–٢٣٣', murajaah: '٢٠١–٢٢٥', sard: '' },
+            { dayLabel: 'الأربعاء ٢ ديسمبر', type: 'regular', hifz: '٢٤٣–٢٥٣', rabt: '٢٣٤–٢٤٢', murajaah: '٢١٢–٢٣٣', sard: '' },
+            { dayLabel: 'الخميس ٣ ديسمبر', type: 'regular', hifz: '٢٥٤–٢٥٩', rabt: '٢٤٣–٢٥٣', murajaah: '٢٢١–٢٤٢', sard: '' },
+            { dayLabel: 'الجمعة ٤ ديسمبر', type: 'regular', hifz: '٢٦٠–٢٦٥', rabt: '٢٥٤–٢٥٩', murajaah: '٢٢٦–٢٥٣', sard: '' },
+            { dayLabel: 'السبت ٥ ديسمبر', type: 'sard', hifz: '', rabt: '', murajaah: '', sard: '٢٢٦–٢٦٥' },
+            { dayLabel: 'الأحد ٦ ديسمبر', type: 'sard', hifz: '', rabt: '', murajaah: '', sard: '١–٦٠' },
+
+            { dayLabel: 'الاثنين ٧ ديسمبر', type: 'regular', hifz: '٢٦٦–٢٧٤', rabt: '٢٦٠–٢٦٥', murajaah: '٢٣٤–٢٥٩', sard: '' },
+            { dayLabel: 'الثلاثاء ٨ ديسمبر', type: 'regular', hifz: '٢٧٥–٢٨١', rabt: '٢٦٦–٢٧٤', murajaah: '٢٤٣–٢٦٥', sard: '' },
+            { dayLabel: 'الأربعاء ٩ ديسمبر', type: 'regular', hifz: '٢٨٢–٢٨٨', rabt: '٢٧٥–٢٨١', murajaah: '٢٥٤–٢٧٤', sard: '' },
+            { dayLabel: 'الخميس ١٠ ديسمبر', type: 'regular', hifz: '٢٨٩–٢٩٩', rabt: '٢٨٢–٢٨٨', murajaah: '٢٦٠–٢٨١', sard: '' },
+            { dayLabel: 'الجمعة ١١ ديسمبر', type: 'regular', hifz: '٣٠٠–٣٠٩', rabt: '٢٨٩–٢٩٩', murajaah: '٢٦٦–٢٨٨', sard: '' },
+            { dayLabel: 'السبت ١٢ ديسمبر', type: 'sard', hifz: '', rabt: '', murajaah: '', sard: '٢٢٦–٣٠٩' },
+            { dayLabel: 'الأحد ١٣ ديسمبر', type: 'sard', hifz: '', rabt: '', murajaah: '', sard: '٦١–٨١' },
+
+            { dayLabel: 'الاثنين ١٤ ديسمبر', type: 'regular', hifz: '٣١٠–٣١٦', rabt: '٣٠٠–٣٠٩', murajaah: '٢٧٥–٢٩٩', sard: '' },
+            { dayLabel: 'الثلاثاء ١٥ ديسمبر', type: 'regular', hifz: '٣١٧–٣٢٨', rabt: '٣١٠–٣١٦', murajaah: '٢٨٢–٣٠٩', sard: '' },
+            { dayLabel: 'الأربعاء ١٦ ديسمبر', type: 'regular', hifz: '٣٢٩–٣٣٨', rabt: '٣١٧–٣٢٨', murajaah: '٢٨٩–٣١٦', sard: '' },
+            { dayLabel: 'الخميس ١٧ ديسمبر', type: 'regular', hifz: '٣٣٩–٣٤٧', rabt: '٣٢٩–٣٣٨', murajaah: '٣٠٠–٣٢٨', sard: '' },
+            { dayLabel: 'الجمعة ١٨ ديسمبر', type: 'regular', hifz: '٣٤٨–٣٥٢', rabt: '٣٣٩–٣٤٧', murajaah: '٣١٠–٣٣٨', sard: '' },
+            { dayLabel: 'السبت ١٩ ديسمبر', type: 'sard', hifz: '', rabt: '', murajaah: '', sard: '٢٢٦–٣٥٢' },
+            { dayLabel: 'الأحد ٢٠ ديسمبر', type: 'sard', hifz: '', rabt: '', murajaah: '', sard: '٨٢–١٥٥' },
+
+            { dayLabel: 'الاثنين ٢١ ديسمبر', type: 'regular', hifz: '٣٥٣–٣٦٠', rabt: '٣٤٨–٣٥٢', murajaah: '٣١٧–٣٤٧', sard: '' },
+            { dayLabel: 'الثلاثاء ٢٢ ديسمبر', type: 'regular', hifz: '٣٦١–٣٦٧', rabt: '٣٥٣–٣٦٠', murajaah: '٣٢٩–٣٥٢', sard: '' },
+            { dayLabel: 'الأربعاء ٢٣ ديسمبر', type: 'regular', hifz: '٣٦٨', rabt: '٣٦١–٣٦٧', murajaah: '٣٣٩–٣٦٠', sard: '' },
+            { dayLabel: 'الخميس ٢٤ ديسمبر', type: 'regular', hifz: '٣٦٩–٣٧٣', rabt: '٣٦٨', murajaah: '٣٤٨–٣٦٧', sard: '' },
+            { dayLabel: 'الجمعة ٢٥ ديسمبر', type: 'sard', hifz: '', rabt: '', murajaah: '', sard: '٢٢٦–٣٧٣' },
+            { dayLabel: 'السبت ٢٦ ديسمبر', type: 'sard', hifz: '', rabt: '', murajaah: '', sard: '١٥٦–٢٢٥' },
+            { dayLabel: 'الأحد ٢٧ ديسمبر', type: 'rest', hifz: '', rabt: '', murajaah: '', sard: '' }
+        ];
+
+        // الفهرس الافتراضي لليوم الحالي في خطة الجمع (الاثنين ١٤ ديسمبر = الفهرس ٧٠، أي أن ما قبله منجز حتى يوم أمس الأحد ١٣ ديسمبر)
+        const DEFAULT_SUNNAH_INDEX = 70;
+
+        // جدول حدود الأجزاء والأحزاب الثلاثين في القرآن الكريم (بداية كل نصف جزء: من ٠ إلى ٥٩)
+        const QURAN_HIZB_BOUNDARIES = [
+            { surah: 'الفاتحة', ayah: 1 }, { surah: 'البقرة', ayah: 75 },
+            { surah: 'البقرة', ayah: 142 }, { surah: 'البقرة', ayah: 203 },
+            { surah: 'البقرة', ayah: 253 }, { surah: 'آل عمران', ayah: 15 },
+            { surah: 'آل عمران', ayah: 93 }, { surah: 'آل عمران', ayah: 171 },
+            { surah: 'النساء', ayah: 24 }, { surah: 'النساء', ayah: 88 },
+            { surah: 'النساء', ayah: 148 }, { surah: 'المائدة', ayah: 27 },
+            { surah: 'المائدة', ayah: 82 }, { surah: 'الأنعام', ayah: 36 },
+            { surah: 'الأنعام', ayah: 111 }, { surah: 'الأعراف', ayah: 1 },
+            { surah: 'الأعراف', ayah: 88 }, { surah: 'الأعراف', ayah: 171 },
+            { surah: 'الأنفال', ayah: 41 }, { surah: 'التوبة', ayah: 34 },
+            { surah: 'التوبة', ayah: 93 }, { surah: 'يونس', ayah: 26 },
+            { surah: 'هود', ayah: 6 }, { surah: 'هود', ayah: 84 },
+            { surah: 'يوسف', ayah: 53 }, { surah: 'الرعد', ayah: 19 },
+            { surah: 'الحجر', ayah: 1 }, { surah: 'النحل', ayah: 51 },
+            { surah: 'الإسراء', ayah: 1 }, { surah: 'الإسراء', ayah: 99 },
+            { surah: 'الكهف', ayah: 75 }, { surah: 'طه', ayah: 1 },
+            { surah: 'الأنبياء', ayah: 1 }, { surah: 'الحج', ayah: 1 },
+            { surah: 'المؤمنون', ayah: 1 }, { surah: 'الفرقان', ayah: 21 },
+            { surah: 'الفرقان', ayah: 21 }, { surah: 'الشعراء', ayah: 111 },
+            { surah: 'النمل', ayah: 56 }, { surah: 'القصص', ayah: 51 },
+            { surah: 'العنكبوت', ayah: 46 }, { surah: 'لقمان', ayah: 22 },
+            { surah: 'الأحزاب', ayah: 31 }, { surah: 'سبأ', ayah: 24 },
+            { surah: 'يس', ayah: 28 }, { surah: 'الصافات', ayah: 145 },
+            { surah: 'الزمر', ayah: 32 }, { surah: 'غافر', ayah: 41 },
+            { surah: 'فصلت', ayah: 47 }, { surah: 'الشورى', ayah: 27 },
+            { surah: 'الأحقاف', ayah: 1 }, { surah: 'الفتح', ayah: 18 },
+            { surah: 'الذاريات', ayah: 31 }, { surah: 'الرحمن', ayah: 1 },
+            { surah: 'المجادلة', ayah: 1 }, { surah: 'الجمعة', ayah: 1 },
+            { surah: 'الملك', ayah: 1 }, { surah: 'المدثر', ayah: 1 },
+            { surah: 'النبأ', ayah: 1 }, { surah: 'الأعلى', ayah: 1 }
+        ];
+
+        // نهاية كل حزب (السورة والآية التي يقف عندها الورد)
+        const QURAN_HIZB_ENDS = [
+            { surah: 'البقرة', ayah: 74 }, { surah: 'البقرة', ayah: 141 },
+            { surah: 'البقرة', ayah: 202 }, { surah: 'البقرة', ayah: 252 },
+            { surah: 'آل عمران', ayah: 14 }, { surah: 'آل عمران', ayah: 92 },
+            { surah: 'آل عمران', ayah: 170 }, { surah: 'النساء', ayah: 23 },
+            { surah: 'النساء', ayah: 87 }, { surah: 'النساء', ayah: 147 },
+            { surah: 'المائدة', ayah: 26 }, { surah: 'المائدة', ayah: 81 },
+            { surah: 'الأنعام', ayah: 35 }, { surah: 'الأنعام', ayah: 110 },
+            { surah: 'الأنعام', ayah: 165 }, { surah: 'الأعراف', ayah: 87 },
+            { surah: 'الأعراف', ayah: 170 }, { surah: 'الأنفال', ayah: 40 },
+            { surah: 'التوبة', ayah: 33 }, { surah: 'التوبة', ayah: 92 },
+            { surah: 'يونس', ayah: 25 }, { surah: 'هود', ayah: 5 },
+            { surah: 'هود', ayah: 83 }, { surah: 'يوسف', ayah: 52 },
+            { surah: 'الرعد', ayah: 18 }, { surah: 'إبراهيم', ayah: 52 },
+            { surah: 'النحل', ayah: 50 }, { surah: 'النحل', ayah: 128 },
+            { surah: 'الإسراء', ayah: 98 }, { surah: 'الكهف', ayah: 74 },
+            { surah: 'مريم', ayah: 98 }, { surah: 'طه', ayah: 135 },
+            { surah: 'الأنبياء', ayah: 112 }, { surah: 'الحج', ayah: 78 },
+            { surah: 'النور', ayah: 20 }, { surah: 'الفرقان', ayah: 20 },
+            { surah: 'الشعراء', ayah: 110 }, { surah: 'النمل', ayah: 55 },
+            { surah: 'القصص', ayah: 50 }, { surah: 'العنكبوت', ayah: 45 },
+            { surah: 'لقمان', ayah: 21 }, { surah: 'الأحزاب', ayah: 30 },
+            { surah: 'سبأ', ayah: 23 }, { surah: 'يس', ayah: 27 },
+            { surah: 'الصافات', ayah: 144 }, { surah: 'الزمر', ayah: 31 },
+            { surah: 'غافر', ayah: 40 }, { surah: 'فصلت', ayah: 46 },
+            { surah: 'الشورى', ayah: 26 }, { surah: 'الجاثية', ayah: 37 },
+            { surah: 'الفتح', ayah: 17 }, { surah: 'الذاريات', ayah: 30 },
+            { surah: 'القمر', ayah: 55 }, { surah: 'الحديد', ayah: 29 },
+            { surah: 'الممتحنة', ayah: 13 }, { surah: 'التحريم', ayah: 12 },
+            { surah: 'المدثر', ayah: 56 }, { surah: 'المرسلات', ayah: 50 },
+            { surah: 'الطارق', ayah: 17 }, { surah: 'الناس', ayah: 6 }
+        ];
+
+        function getQuranVersesRange(current, daily, total = 30) {
+            if (current >= total) return 'ختمة مكتملة بحمد الله';
+            const startHizb = Math.min(59, Math.max(0, Math.round(current * 2)));
+            const endHizb = Math.min(59, Math.max(startHizb, Math.round(Math.min(total, current + daily) * 2) - 1));
+            const startPos = QURAN_HIZB_BOUNDARIES[startHizb];
+            const endPos = QURAN_HIZB_ENDS[endHizb];
+            if (!startPos || !endPos) return '';
+            return `من سورة ${startPos.surah} (آية ${toArabicDigits(startPos.ayah)}) إلى سورة ${endPos.surah} (آية ${toArabicDigits(endPos.ayah)})`;
+        }
+
+        function buildInitialSunnahLogs() {
+            const logs = [];
+            for (let i = 0; i < DEFAULT_SUNNAH_INDEX; i++) {
+                logs.push({
+                    date: 'منجز مسبقاً',
+                    dayIdx: i,
+                    note: `إتمام ورد ${DEFAULT_SUNNAH_PLAN[i].dayLabel}`
+                });
+            }
+            return logs;
+        }
+
+        function getTodayStr() {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        function getDateStrOffset(daysOffset) {
+            const d = new Date();
+            d.setDate(d.getDate() + daysOffset);
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        function getWeekdayForDateStr(dateStr) {
+            const [y, m, d] = dateStr.split('-').map(Number);
+            return new Date(y, m - 1, d).getDay();
+        }
+
+        function getTodayWeekday() {
+            return new Date().getDay();
+        }
+
+        const defaultState = {
+            settings: {
+                theme: 'light',
+                calendar: 'hijri',
+                fontFamily: 'IBM Plex Sans Arabic',
+                customFontName: ''
+            },
+            activeView: 'dashboard',
+            activeSubTab: 'today',
+            completedFullDays: {}, // سجل الأيام التي اكتملت فيها جميع المتطلبات اليومية بنسبة 100%
+            sections: {
+                quran: {
+                    title: 'الورد القرآني',
+                    dailyJuz: 1,
+                    currentJuzProgress: 0,
+                    totalJuz: 30,
+                    khatmahCount: 0,
+                    notes: 'مراجعة متقنة بالأجزاء مع تثبيت المتشابهات',
+                    logs: []
+                },
+                sunnah: {
+                    title: 'حفظ السنة (الجمع بين الصحيحين)',
+                    currentDayIndex: DEFAULT_SUNNAH_INDEX,
+                    planDays: JSON.parse(JSON.stringify(DEFAULT_SUNNAH_PLAN)),
+                    dailyTasksStatus: {},
+                    logs: buildInitialSunnahLogs()
+                },
+                mutun: {
+                    title: 'حفظ المتون العلمية',
+                    activeMatn: {
+                        name: 'الأصول الثلاثة',
+                        type: 'منثور',
+                        unit: 'فقرة',
+                        totalItems: 60,
+                        currentProgress: 10,
+                        dailyAmount: 3,
+                        rabtMode: 'auto',
+                        customRabtText: 'ربط آخر ١٠ فقرات يومياً'
+                    },
+                    previousMutun: [
+                        { id: 'm_prev_1', name: 'نواقض الإسلام', type: 'منثور', reviewPortion: 'المتن كاملاً (١٠ نواقض)' }
+                    ],
+                    dailyStatus: {},
+                    logs: []
+                },
+                poetry: {
+                    title: 'حفظ الأشعار والقصائد',
+                    activePoem: {
+                        title: 'لامية العرب',
+                        poet: 'الشنفرى',
+                        totalVerses: 68,
+                        currentProgress: 10,
+                        dailyAmount: 5,
+                        rabtMode: 'auto',
+                        customRabtText: ''
+                    },
+                    previousPoems: [
+                        { id: 'p_prev_1', title: 'بانت سعاد', poet: 'كعب بن زهير', reviewPortion: 'من البيت ١ إلى ٣٠' }
+                    ],
+                    dailyStatus: {},
+                    logs: []
+                },
+                other: {
+                    title: 'أوراد أخرى',
+                    items: [
+                        { id: 'o_1', name: 'أذكار الصباح والمساء', targetText: 'يومي', days: [0, 1, 2, 3, 4, 5, 6] },
+                        { id: 'o_2', name: 'قراءة سورة الكهف', targetText: 'مرة واحدة', days: [5] },
+                        { id: 'o_3', name: 'مطالعة في كتب الأدب والتاريخ', targetText: '٢٠ صفحة', days: [6, 1, 3] }
+                    ],
+                    dailyCompletions: {}
+                }
+            }
+        };
+
+        let appState = loadState();
+
+        function loadState() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    const loadedState = {
+                        ...defaultState,
+                        ...parsed,
+                        completedFullDays: parsed.completedFullDays || {},
+                        settings: { ...defaultState.settings, ...(parsed.settings || {}) },
+                        sections: {
+                            quran: { ...defaultState.sections.quran, ...(parsed.sections?.quran || {}) },
+                            sunnah: { ...defaultState.sections.sunnah, ...(parsed.sections?.sunnah || {}) },
+                            mutun: { ...defaultState.sections.mutun, ...(parsed.sections?.mutun || {}) },
+                            poetry: { ...defaultState.sections.poetry, ...(parsed.sections?.poetry || {}) },
+                            other: { ...defaultState.sections.other, ...(parsed.sections?.other || {}) },
+                        }
+                    };
+                    // توحيد كتابة "الاثنين" في بيانات خطة السنة المحفوظة مسبقاً
+                    if (Array.isArray(loadedState.sections.sunnah.planDays)) {
+                        loadedState.sections.sunnah.planDays.forEach(d => {
+                            if (d && typeof d.dayLabel === 'string') {
+                                d.dayLabel = d.dayLabel.replace(/الإثنين/g, 'الاثنين');
+                            }
+                        });
+                    }
+                    if (loadedState.sections.quran.title === 'مراجعة القرآن الكريم') {
+                        loadedState.sections.quran.title = 'الورد القرآني';
+                    }
+                    return loadedState;
+                }
+            } catch (e) {
+                console.error('Error loading state:', e);
+            }
+            return JSON.parse(JSON.stringify(defaultState));
+        }
+
+        function saveState() {
+            try {
+                syncTodayFullCompletion();
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+                updateSidebarStreak();
+                if (typeof pushStateToCloud === 'function') {
+                    pushStateToCloud();
+                }
+            } catch (e) {
+                showToast('حدث خطأ أثناء حفظ البيانات محلياً', 'error');
+            }
+        }
+
+        // حساب إجمالي المتطلبات اليومية والمنجز منها بدقة
+        function getTodayCompletionStats() {
+            const today = getTodayStr();
+            const weekday = getTodayWeekday();
+
+            const qDone = appState.sections.quran.logs.some(l => l.date === today);
+
+            const sunnah = appState.sections.sunnah;
+            const sStatus = getSunnahTodayStatus();
+            const currentSunnahDay = sunnah.planDays[sStatus.dayIdx] || sunnah.planDays[0];
+            const sunnahTasksList = getSunnahDaySubtasks(currentSunnahDay, sStatus);
+
+            const mutun = appState.sections.mutun;
+            const mStatus = getMutunTodayStatus();
+
+            const poetry = appState.sections.poetry;
+            const pStatus = getPoetryTodayStatus();
+
+            const todayOtherItems = appState.sections.other.items.filter(item =>
+                Array.isArray(item.days) && item.days.includes(weekday)
+            );
+            const otherDoneIds = appState.sections.other.dailyCompletions[today] || [];
+
+            const totalTasks = 1
+                + sunnahTasksList.length
+                + 2 + mutun.previousMutun.length
+                + 2 + poetry.previousPoems.length
+                + todayOtherItems.length;
+
+            const completedTasks = (qDone ? 1 : 0)
+                + sunnahTasksList.filter(t => t.done).length
+                + (mStatus.hifz ? 1 : 0) + (mStatus.rabt ? 1 : 0) + mStatus.prevReviewIds.length
+                + (pStatus.hifz ? 1 : 0) + (pStatus.rabt ? 1 : 0) + pStatus.prevReviewIds.length
+                + todayOtherItems.filter(i => otherDoneIds.includes(i.id)).length;
+
+            const isAllComplete = totalTasks > 0 && completedTasks === totalTasks;
+            return { totalTasks, completedTasks, isAllComplete };
+        }
+
+        // تحديث حالة اكتمال اليوم في سجل الأيام المكتملة بالكامل
+        function syncTodayFullCompletion() {
+            const today = getTodayStr();
+            const { isAllComplete } = getTodayCompletionStats();
+            if (!appState.completedFullDays) appState.completedFullDays = {};
+            if (isAllComplete) {
+                appState.completedFullDays[today] = true;
+            } else {
+                delete appState.completedFullDays[today];
+            }
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bgClass = type === 'error' ? 'bg-rose-600 text-white' : 'bg-brand-600 text-white dark:bg-brand-500';
+            toast.className = `${bgClass} px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2 transition-all duration-300 transform translate-y-2 opacity-0`;
+            toast.innerHTML = `
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="${type === 'error' ? 'M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z' : 'M5 13l4 4L19 7'}"></path>
+                </svg>
+                <span class="break-words">${toArabicDigits(message)}</span>
+            `;
+            container.appendChild(toast);
+            requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function showConfirmModal(title, message, onConfirm) {
+            const modal = document.getElementById('confirm-modal');
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-message').textContent = toArabicDigits(message);
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            const confirmBtn = document.getElementById('modal-confirm-btn');
+            const cancelBtn = document.getElementById('modal-cancel-btn');
+
+            const cleanup = () => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+                confirmBtn.onclick = null;
+                cancelBtn.onclick = null;
+            };
+
+            cancelBtn.onclick = cleanup;
+            confirmBtn.onclick = () => {
+                cleanup();
+                onConfirm();
+            };
+        }
+
+        function applyTheme() {
+            const html = document.documentElement;
+            if (appState.settings.theme === 'dark') html.classList.add('dark');
+            else html.classList.remove('dark');
+            applyFontSetting();
+        }
+
+        function applyFontSetting() {
+            const selected = (appState.settings.fontFamily || 'IBM Plex Sans Arabic').trim();
+            const fontStack = selected ? `"${selected}", "IBM Plex Sans Arabic", sans-serif` : `"IBM Plex Sans Arabic", sans-serif`;
+            document.documentElement.style.setProperty('--app-font-sans', `"${selected}"`);
+            document.documentElement.style.setProperty('--app-font-serif', `"${selected}"`);
+            document.documentElement.style.fontFamily = fontStack;
+            document.body.style.fontFamily = fontStack;
+        }
+
+        function formatDisplayDate(dateObj = new Date()) {
+            try {
+                let formatted = '';
+                if (appState.settings.calendar === 'hijri') {
+                    formatted = toArabicDigits(new Intl.DateTimeFormat('ar-SA-u-ca-islamic', {
+                        weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+                    }).format(dateObj));
+                } else {
+                    formatted = toArabicDigits(new Intl.DateTimeFormat('ar-EG', {
+                        weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+                    }).format(dateObj));
+                }
+                return formatted.replace(/الإثنين/g, 'الاثنين');
+            } catch (e) {
+                return toArabicDigits(dateObj.toLocaleDateString('ar')).replace(/الإثنين/g, 'الاثنين');
+            }
+        }
+
+        function updateDateDisplay() {
+            const el = document.getElementById('current-date-display');
+            if (el) el.textContent = formatDisplayDate(new Date());
+            const badge = document.getElementById('calendar-type-badge');
+            if (badge) badge.textContent = appState.settings.calendar === 'hijri' ? 'هجري' : 'ميلادي';
+        }
+
+        function toggleCalendarQuick() {
+            appState.settings.calendar = appState.settings.calendar === 'hijri' ? 'gregorian' : 'hijri';
+            saveState();
+            updateDateDisplay();
+            renderCurrentView();
+            showToast(`تم التبديل إلى التقويم ${appState.settings.calendar === 'hijri' ? 'الهجري' : 'الميلادي'}`);
+        }
+        // تنسيق عرض الأجزاء بالأرقام العربية
+        function formatJuzRange(current, daily, total = 30) {
+            if (current >= total) return 'ختمة مكتملة';
+            const start = current + 1;
+            const end = Math.min(total, current + daily);
+            if (daily === 1) return `الجزء ${toArabicDigits(Math.ceil(start))}`;
+            if (daily < 1) {
+                const juzNum = Math.floor(current) + 1;
+                const isSecondHalf = (current % 1) >= 0.5;
+                return `${isSecondHalf ? 'النصف الثاني من' : 'النصف الأول من'} الجزء ${toArabicDigits(juzNum)}`;
+            }
+            return `الجزء ${toArabicDigits(start)} – ${toArabicDigits(end)}`;
+        }
+
+        // مكون حقل أرقام بأزرار +/- متباعدة ومرتبة بدون تلاصق الأسهم
+        function renderNumberStepper(name, value, min = 0, max = 9999, step = 1) {
+            return `
+                <div class="flex items-center border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden bg-transparent">
+                    <button type="button" onclick="stepInputNumber(this, ${-step}, ${min}, ${max})" class="px-3.5 py-2.5 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 font-bold text-sm select-none">−</button>
+                    <input type="number" name="${name}" value="${value}" min="${min}" max="${max}" step="${step}" required class="no-native-spin w-full text-center py-2.5 bg-transparent text-sm font-semibold focus:outline-none">
+                    <button type="button" onclick="stepInputNumber(this, ${step}, ${min}, ${max})" class="px-3.5 py-2.5 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 font-bold text-sm select-none">+</button>
+                </div>
+            `;
+        }
+
+        function stepInputNumber(btn, delta, min, max) {
+            const input = btn.parentElement.querySelector('input[type="number"]');
+            if (!input) return;
+            const current = parseFloat(input.value) || 0;
+            const next = Math.min(max, Math.max(min, Number((current + delta).toFixed(2))));
+            input.value = next;
+        }
+
+        // ==========================================
+        // ٢. صفحات الأقسام الخمسة التفصيلية والإحصاءات والإعدادات
+        // ==========================================
+        function renderQuranView() {
+            const q = appState.sections.quran;
+            const today = getTodayStr();
+            const qDone = q.logs.some(l => l.date === today);
+            const pct = Math.min(100, Math.round((q.currentJuzProgress / q.totalJuz) * 100));
+
+            return `
+                <div class="space-y-6">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h2 class="text-2xl font-bold font-serif text-slate-900 dark:text-white">${q.title}</h2>
+                            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">متابعة الختمة الحالية وتحديد المقدار اليومي</p>
+                        </div>
+                        <button onclick="completeQuranToday()" ${qDone ? 'disabled' : ''} class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap ${qDone ? 'bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300' : 'bg-brand-500 text-white hover:bg-brand-600'}">
+                            ${qDone ? 'تم إنجاز ورد اليوم ✓' : 'تسجيل إنجاز اليوم'}
+                        </button>
+                    </div>
+
+                    <div class="bg-white dark:bg-sand-800 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-700/60 space-y-4">
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="font-bold text-slate-800 dark:text-white">تقدم الختمة رقم ${toArabicDigits(q.khatmahCount + 1)}</span>
+                            <span class="font-bold text-emerald-600 dark:text-emerald-400">${toArabicDigits(q.currentJuzProgress)} من ${toArabicDigits(q.totalJuz)} جزء (${toArabicDigits(pct)}٪)</span>
+                        </div>
+                        <div class="w-full h-3 bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden">
+                            <div class="h-full bg-emerald-500 rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+                        </div>
+                        <div class="p-3.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-900/20 border border-emerald-200/60 dark:border-emerald-800/40 space-y-1">
+                            <p class="text-xs font-bold text-emerald-800 dark:text-emerald-300">الورد القادم: ${formatJuzRange(q.currentJuzProgress, q.dailyJuz, q.totalJuz)}</p>
+                            <p class="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100">${getQuranVersesRange(q.currentJuzProgress, q.dailyJuz, q.totalJuz)}</p>
+                        </div>
+                    </div>
+
+                    <form onsubmit="saveQuranSettings(event)" class="bg-white dark:bg-sand-800 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-700/60 space-y-4">
+                        <h3 class="text-base font-bold border-b border-slate-100 dark:border-slate-700/50 pb-2">إعدادات ورد القرآن</h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold mb-1.5">المقدار اليومي (بالأجزاء)</label>
+                                <select name="dailyJuz" class="custom-select w-full py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-sand-800 text-sm">
+                                    <option value="0.5" ${q.dailyJuz === 0.5 ? 'selected' : ''}>نصف جزء (حزب واحد)</option>
+                                    <option value="1" ${q.dailyJuz === 1 ? 'selected' : ''}>جزء واحد</option>
+                                    <option value="1.5" ${q.dailyJuz === 1.5 ? 'selected' : ''}>جزء ونصف</option>
+                                    <option value="2" ${q.dailyJuz === 2 ? 'selected' : ''}>جزءان</option>
+                                    <option value="3" ${q.dailyJuz === 3 ? 'selected' : ''}>٣ أجزاء</option>
+                                    <option value="5" ${q.dailyJuz === 5 ? 'selected' : ''}>٥ أجزاء</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold mb-1.5">الموضع الحالي (أجزاء منجزة)</label>
+                                ${renderNumberStepper('currentJuzProgress', q.currentJuzProgress, 0, 30, 0.5)}
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold mb-1.5">عدد الختمات السابقة</label>
+                                ${renderNumberStepper('khatmahCount', q.khatmahCount, 0, 999, 1)}
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold mb-1.5">ملاحظات أو منهج المراجعة</label>
+                            <input type="text" name="notes" value="${q.notes || ''}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-sm">
+                        </div>
+                        <div class="flex justify-end">
+                            <button type="submit" class="px-5 py-2.5 rounded-xl bg-brand-500 text-white text-xs sm:text-sm font-semibold hover:bg-brand-600">حفظ الإعدادات</button>
+                        </div>
+                    </form>
+                </div>
+            `;
+        }
+
+        function saveQuranSettings(e) {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            const q = appState.sections.quran;
+            q.dailyJuz = parseFloat(fd.get('dailyJuz')) || 1;
+            q.currentJuzProgress = Math.min(30, Math.max(0, parseFloat(fd.get('currentJuzProgress')) || 0));
+            q.khatmahCount = Math.max(0, parseInt(fd.get('khatmahCount'), 10) || 0);
+            q.notes = fd.get('notes').trim();
+            saveState();
+            renderCurrentView();
+            showToast('تم حفظ إعدادات مراجعة القرآن');
+        }
+
+        function renderSunnahView() {
+            const sunnah = appState.sections.sunnah;
+            const pct = Math.min(100, Math.round((sunnah.currentDayIndex / sunnah.planDays.length) * 100));
+
+            return `
+                <div class="space-y-6">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h2 class="text-2xl font-bold font-serif text-slate-900 dark:text-white">${sunnah.title}</h2>
+                            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">متابعة جدول الخطة اليومية وتعديل الأيام عند الحاجة</p>
+                        </div>
+                        <span class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300">
+                            التقدم: ${toArabicDigits(sunnah.currentDayIndex)} من ${toArabicDigits(sunnah.planDays.length)} يوم (${toArabicDigits(pct)}٪)
+                        </span>
+                    </div>
+
+                    <div class="bg-white dark:bg-sand-800 rounded-2xl border border-slate-200/80 dark:border-slate-700/60 overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full table-fixed text-center text-xs sm:text-sm">
+                                <thead class="bg-sand-50 dark:bg-sand-900/50 text-slate-500 dark:text-slate-400 border-b border-slate-100 dark:border-slate-700/60">
+                                    <tr>
+                                        <th class="py-3 px-2 font-semibold text-center w-[24%]">اليوم</th>
+                                        <th class="py-3 px-1.5 font-semibold text-center w-[18%]">الحفظ</th>
+                                        <th class="py-3 px-1.5 font-semibold text-center w-[18%]">الربط</th>
+                                        <th class="py-3 px-1.5 font-semibold text-center w-[18%]">المراجعة / السرد</th>
+                                        <th class="py-3 px-2 font-semibold text-center w-[22%]">إجراء</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100 dark:divide-slate-700/50">
+                                    ${sunnah.planDays.map((d, idx) => {
+                                        const isCurrent = idx === sunnah.currentDayIndex;
+                                        const isPast = idx < sunnah.currentDayIndex;
+                                        const middleCells = d.type === 'regular'
+                                            ? `
+                                                <td class="py-3 px-1.5 text-center">${d.hifz}</td>
+                                                <td class="py-3 px-1.5 text-center">${d.rabt}</td>
+                                                <td class="py-3 px-1.5 text-center">${d.murajaah}</td>
+                                            `
+                                            : d.type === 'sard'
+                                            ? `
+                                                <td colspan="3" class="py-3 px-2 text-center">
+                                                    <span class="inline-block px-3.5 py-1 rounded-full text-xs font-semibold bg-amber-50 dark:bg-amber-900/30 text-amber-800 dark:text-amber-300">
+                                                        سرد المحفوظ: ${d.sard || '—'}
+                                                    </span>
+                                                </td>
+                                            `
+                                            : `
+                                                <td colspan="3" class="py-3 px-2 text-center">
+                                                    <span class="inline-block px-3.5 py-1 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-700/60 text-slate-600 dark:text-slate-300">
+                                                        راحة واستدراك
+                                                    </span>
+                                                </td>
+                                            `;
+                                        return `
+                                            <tr class="${isCurrent ? 'bg-amber-50/70 dark:bg-amber-900/20 font-semibold' : isPast ? 'opacity-60' : ''}">
+                                                <td class="py-3 px-2 text-center whitespace-nowrap">
+                                                    ${isCurrent ? '<span class="inline-block w-2 h-2 rounded-full bg-amber-500 ml-1"></span>' : ''}
+                                                    ${d.dayLabel}
+                                                </td>
+                                                ${middleCells}
+                                                <td class="py-3 px-2 text-center whitespace-nowrap space-x-2 space-x-reverse">
+                                                    ${!isCurrent ? `<button onclick="setSunnahCurrentDay(${idx})" class="text-xs text-brand-600 dark:text-brand-400 hover:underline">تعيين كاليوم</button>` : '<span class="text-xs text-amber-600 font-bold">الحالي</span>'}
+                                                    <button onclick="openEditSunnahModal(${idx})" class="text-xs text-slate-500 hover:text-slate-800 dark:hover:text-white">تعديل</button>
+                                                </td>
+                                            </tr>
+                                        `;
+                                    }).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function setSunnahCurrentDay(idx) {
+            appState.sections.sunnah.currentDayIndex = idx;
+            const today = getTodayStr();
+            appState.sections.sunnah.dailyTasksStatus[today] = {
+                dayIdx: idx, hifz: false, rabt: false, murajaah: false, sard: false, rest: false
+            };
+            saveState();
+            renderCurrentView();
+            showToast(`تم الانتقال إلى ${appState.sections.sunnah.planDays[idx].dayLabel}`);
+        }
+
+        function openEditSunnahModal(idx) {
+            const d = appState.sections.sunnah.planDays[idx];
+            if (!d) return;
+            document.getElementById('edit-sunnah-index').value = idx;
+            document.getElementById('edit-sunnah-label').value = d.dayLabel;
+            document.getElementById('edit-sunnah-type').value = d.type;
+            document.getElementById('edit-sunnah-hifz').value = d.hifz || '';
+            document.getElementById('edit-sunnah-rabt').value = d.rabt || '';
+            document.getElementById('edit-sunnah-murajaah').value = d.murajaah || '';
+            document.getElementById('edit-sunnah-sard').value = d.sard || '';
+            toggleEditSunnahFields();
+            const modal = document.getElementById('edit-sunnah-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeEditSunnahModal() {
+            const modal = document.getElementById('edit-sunnah-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function toggleEditSunnahFields() {
+            const type = document.getElementById('edit-sunnah-type').value;
+            document.getElementById('edit-regular-fields').classList.toggle('hidden', type !== 'regular');
+            document.getElementById('edit-sard-field').classList.toggle('hidden', type !== 'sard');
+        }
+
+        function saveEditedSunnahDay(e) {
+            e.preventDefault();
+            const idx = parseInt(document.getElementById('edit-sunnah-index').value, 10);
+            const d = appState.sections.sunnah.planDays[idx];
+            if (!d) return;
+            d.dayLabel = document.getElementById('edit-sunnah-label').value.trim();
+            d.type = document.getElementById('edit-sunnah-type').value;
+            d.hifz = document.getElementById('edit-sunnah-hifz').value.trim() || '—';
+            d.rabt = document.getElementById('edit-sunnah-rabt').value.trim() || '—';
+            d.murajaah = document.getElementById('edit-sunnah-murajaah').value.trim() || '—';
+            d.sard = document.getElementById('edit-sunnah-sard').value.trim();
+            saveState();
+            closeEditSunnahModal();
+            renderCurrentView();
+            showToast('تم تحديث بيانات اليوم بنجاح');
+        }
+
+        function renderMutunView() {
+            const mutun = appState.sections.mutun;
+            const m = mutun.activeMatn;
+            const pct = Math.min(100, Math.round((m.currentProgress / m.totalItems) * 100));
+
+            return `
+                <div class="space-y-6">
+                    <div>
+                        <h2 class="text-2xl font-bold font-serif text-slate-900 dark:text-white">${mutun.title}</h2>
+                        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">تحديد المتن الجاري حفظه ومراجعة المتون السابقة</p>
+                    </div>
+
+                    <form onsubmit="saveActiveMatn(event)" class="bg-white dark:bg-sand-800 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-700/60 space-y-4">
+                        <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-700/50 pb-2">
+                            <h3 class="text-base font-bold">المتن الجاري حفظه</h3>
+                            <span class="text-xs font-bold text-sky-600 dark:text-sky-400">${toArabicDigits(pct)}٪ مكتمل</span>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold mb-1.5">اسم المتن</label>
+                                <input type="text" name="name" value="${m.name}" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold mb-1.5">وحدة القياس</label>
+                                <select name="unit" class="custom-select w-full py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-sand-800 text-sm">
+                                    <option value="فقرة" ${m.unit === 'فقرة' ? 'selected' : ''}>فقرة</option>
+                                    <option value="بيت" ${m.unit === 'بيت' ? 'selected' : ''}>بيت</option>
+                                    <option value="صفحة" ${m.unit === 'صفحة' ? 'selected' : ''}>صفحة</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold mb-1.5">إجمالي العدد</label>
+                                ${renderNumberStepper('totalItems', m.totalItems, 1, 5000, 1)}
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold mb-1.5">المحفوظ حالياً</label>
+                                ${renderNumberStepper('currentProgress', m.currentProgress, 0, 5000, 1)}
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold mb-1.5">المقدار اليومي للحفظ</label>
+                                ${renderNumberStepper('dailyAmount', m.dailyAmount, 1, 100, 1)}
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold mb-1.5">وصف الربط اليومي</label>
+                                <input type="text" name="customRabtText" value="${m.customRabtText || ''}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-sm">
+                            </div>
+                        </div>
+                        <div class="flex justify-end">
+                            <button type="submit" class="px-5 py-2.5 rounded-xl bg-brand-500 text-white text-xs sm:text-sm font-semibold hover:bg-brand-600">حفظ بيانات المتن</button>
+                        </div>
+                    </form>
+
+                    <div class="bg-white dark:bg-sand-800 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-700/60 space-y-4">
+                        <h3 class="text-base font-bold border-b border-slate-100 dark:border-slate-700/50 pb-2">المتون المحفوظة للمراجعة اليومية</h3>
+                        <div class="space-y-3">
+                            ${mutun.previousMutun.map(pm => `
+                                <div class="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-sand-50 dark:bg-sand-900/40">
+                                    <div class="space-y-1">
+                                        <p class="text-sm font-bold leading-relaxed">${pm.name}</p>
+                                        <p class="text-xs text-slate-500 leading-relaxed">${pm.reviewPortion}</p>
+                                    </div>
+                                    <button onclick="removePrevMatn('${pm.id}')" class="text-xs text-rose-600 hover:underline">حذف</button>
+                                </div>
+                            `).join('')}
+                        </div>
+                        <form onsubmit="addPrevMatn(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2">
+                            <input type="text" name="name" placeholder="اسم المتن (مثل: القواعد الأربع)" required class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-sm">
+                            <input type="text" name="reviewPortion" placeholder="مقدار المراجعة اليومية" required class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-sm">
+                            <button type="submit" class="px-4 py-2 rounded-xl bg-brand-500 text-white text-sm font-semibold hover:bg-brand-600">إضافة متن</button>
+                        </form>
+                    </div>
+                </div>
+            `;
+        }
+
+        function saveActiveMatn(e) {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            const m = appState.sections.mutun.activeMatn;
+            m.name = fd.get('name').trim();
+            m.unit = fd.get('unit');
+            m.totalItems = parseInt(fd.get('totalItems'), 10) || 60;
+            m.currentProgress = Math.min(m.totalItems, parseInt(fd.get('currentProgress'), 10) || 0);
+            m.dailyAmount = parseInt(fd.get('dailyAmount'), 10) || 3;
+            m.customRabtText = fd.get('customRabtText').trim();
+            saveState();
+            renderCurrentView();
+            showToast('تم حفظ إعدادات المتن');
+        }
+
+        function addPrevMatn(e) {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            appState.sections.mutun.previousMutun.push({
+                id: 'm_' + Date.now(),
+                name: fd.get('name').trim(),
+                type: 'منثور',
+                reviewPortion: fd.get('reviewPortion').trim()
+            });
+            saveState();
+            renderCurrentView();
+            showToast('تمت إضافة المتن للمراجعة');
+        }
+
+        function removePrevMatn(id) {
+            appState.sections.mutun.previousMutun = appState.sections.mutun.previousMutun.filter(m => m.id !== id);
+            saveState();
+            renderCurrentView();
+        }
+
+        function renderPoetryView() {
+            const poetry = appState.sections.poetry;
+            const p = poetry.activePoem;
+            const pct = Math.min(100, Math.round((p.currentProgress / p.totalVerses) * 100));
+
+            return `
+                <div class="space-y-6">
+                    <div>
+                        <h2 class="text-2xl font-bold font-serif text-slate-900 dark:text-white">${poetry.title}</h2>
+                        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">تحديد القصيدة الجارية والورد اليومي للأبيات</p>
+                    </div>
+
+                    <form onsubmit="saveActivePoem(event)" class="bg-white dark:bg-sand-800 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-700/60 space-y-4">
+                        <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-700/50 pb-2">
+                            <h3 class="text-base font-bold">القصيدة الجارية</h3>
+                            <span class="text-xs font-bold text-purple-600 dark:text-purple-400">${toArabicDigits(pct)}٪ مكتمل</span>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold mb-1.5">عنوان القصيدة</label>
+                                <input type="text" name="title" value="${p.title}" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold mb-1.5">اسم الشاعر</label>
+                                <input type="text" name="poet" value="${p.poet || ''}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold mb-1.5">عدد الأبيات الكلي</label>
+                                ${renderNumberStepper('totalVerses', p.totalVerses, 1, 2000, 1)}
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold mb-1.5">الأبيات المحفوظة</label>
+                                ${renderNumberStepper('currentProgress', p.currentProgress, 0, 2000, 1)}
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold mb-1.5">المقدار اليومي (أبيات)</label>
+                                ${renderNumberStepper('dailyAmount', p.dailyAmount, 1, 50, 1)}
+                            </div>
+                        </div>
+                        <div class="flex justify-end">
+                            <button type="submit" class="px-5 py-2.5 rounded-xl bg-brand-500 text-white text-xs sm:text-sm font-semibold hover:bg-brand-600">حفظ بيانات القصيدة</button>
+                        </div>
+                    </form>
+
+                    <div class="bg-white dark:bg-sand-800 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-700/60 space-y-4">
+                        <h3 class="text-base font-bold border-b border-slate-100 dark:border-slate-700/50 pb-2">قصائد سابقة للمراجعة</h3>
+                        <div class="space-y-3">
+                            ${poetry.previousPoems.map(pp => `
+                                <div class="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-sand-50 dark:bg-sand-900/40">
+                                    <div class="space-y-1">
+                                        <p class="text-sm font-bold leading-relaxed">${pp.title}</p>
+                                        <p class="text-xs text-slate-500 leading-relaxed">${pp.reviewPortion}</p>
+                                    </div>
+                                    <button onclick="removePrevPoem('${pp.id}')" class="text-xs text-rose-600 hover:underline">حذف</button>
+                                </div>
+                            `).join('')}
+                        </div>
+                        <form onsubmit="addPrevPoem(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2">
+                            <input type="text" name="title" placeholder="عنوان القصيدة" required class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-sm">
+                            <input type="text" name="reviewPortion" placeholder="مقدار المراجعة اليومية" required class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-sm">
+                            <button type="submit" class="px-4 py-2 rounded-xl bg-brand-500 text-white text-sm font-semibold hover:bg-brand-600">إضافة قصيدة</button>
+                        </form>
+                    </div>
+                </div>
+            `;
+        }
+
+        function saveActivePoem(e) {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            const p = appState.sections.poetry.activePoem;
+            p.title = fd.get('title').trim();
+            p.poet = fd.get('poet').trim();
+            p.totalVerses = parseInt(fd.get('totalVerses'), 10) || 68;
+            p.currentProgress = Math.min(p.totalVerses, parseInt(fd.get('currentProgress'), 10) || 0);
+            p.dailyAmount = parseInt(fd.get('dailyAmount'), 10) || 5;
+            saveState();
+            renderCurrentView();
+            showToast('تم حفظ بيانات القصيدة');
+        }
+
+        function addPrevPoem(e) {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            appState.sections.poetry.previousPoems.push({
+                id: 'p_' + Date.now(),
+                title: fd.get('title').trim(),
+                poet: '',
+                reviewPortion: fd.get('reviewPortion').trim()
+            });
+            saveState();
+            renderCurrentView();
+            showToast('تمت إضافة القصيدة للمراجعة');
+        }
+
+        function removePrevPoem(id) {
+            appState.sections.poetry.previousPoems = appState.sections.poetry.previousPoems.filter(p => p.id !== id);
+            saveState();
+            renderCurrentView();
+        }
+
+        function renderOtherView() {
+            const other = appState.sections.other;
+            return `
+                <div class="space-y-6">
+                    <div>
+                        <h2 class="text-2xl font-bold font-serif text-slate-900 dark:text-white">${other.title}</h2>
+                        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">إضافة وتخصيص الأوراد الإضافية وأيامها الأسبوعية</p>
+                    </div>
+
+                    <div class="bg-white dark:bg-sand-800 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-700/60 space-y-4">
+                        <h3 class="text-base font-bold border-b border-slate-100 dark:border-slate-700/50 pb-2">الأوراد المجدولة</h3>
+                        <div class="space-y-3">
+                            ${other.items.map(item => `
+                                <div class="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl bg-sand-50 dark:bg-sand-900/40">
+                                    <div class="space-y-1">
+                                        <p class="text-sm font-bold leading-relaxed">${item.name}</p>
+                                        <p class="text-xs text-slate-500 leading-relaxed">${item.targetText} • ${item.days.length === 7 ? 'يومياً' : item.days.map(d => WEEKDAYS.find(w => w.id === d)?.name).join('، ')}</p>
+                                    </div>
+                                    <button onclick="removeOtherItem('${item.id}')" class="text-xs text-rose-600 hover:underline">حذف</button>
+                                </div>
+                            `).join('')}
+                        </div>
+
+                        <form onsubmit="addOtherItem(event)" class="space-y-3 pt-3 border-t border-slate-100 dark:border-slate-700/50">
+                            <h4 class="text-sm font-bold">إضافة ورد جديد</h4>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <input type="text" name="name" placeholder="اسم الورد (مثل: قراءة جزء من كتاب)" required class="px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-sm">
+                                <input type="text" name="targetText" placeholder="المقدار (مثل: ١٥ صفحة)" required class="px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-sm">
+                            </div>
+                            <div class="flex flex-wrap gap-2">
+                                ${WEEKDAYS.map(w => `
+                                    <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs cursor-pointer">
+                                        <input type="checkbox" name="days" value="${w.id}" checked class="accent-brand-500">
+                                        <span>${w.name}</span>
+                                    </label>
+                                `).join('')}
+                            </div>
+                            <button type="submit" class="px-5 py-2.5 rounded-xl bg-brand-500 text-white text-xs sm:text-sm font-semibold hover:bg-brand-600">إضافة الورد</button>
+                        </form>
+                    </div>
+                </div>
+            `;
+        }
+
+        function addOtherItem(e) {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            const days = fd.getAll('days').map(Number);
+            appState.sections.other.items.push({
+                id: 'o_' + Date.now(),
+                name: fd.get('name').trim(),
+                targetText: fd.get('targetText').trim(),
+                days: days.length > 0 ? days : [0, 1, 2, 3, 4, 5, 6]
+            });
+            saveState();
+            renderCurrentView();
+            showToast('تمت إضافة الورد بنجاح');
+        }
+
+        function removeOtherItem(id) {
+            appState.sections.other.items = appState.sections.other.items.filter(i => i.id !== id);
+            saveState();
+            renderCurrentView();
+        }
+
+        // ==========================================
+        // ٣. صفحة الإحصاءات العامة والرسوم البيانية
+        // ==========================================
+        function renderStatsView() {
+            const q = appState.sections.quran;
+            const sunnah = appState.sections.sunnah;
+            const mutun = appState.sections.mutun;
+            const poetry = appState.sections.poetry;
+            const fullDaysCount = Object.keys(appState.completedFullDays || {}).length;
+            const streak = calculateStreak();
+
+            const qPct = Math.min(100, Math.round((q.currentJuzProgress / q.totalJuz) * 100));
+            const sPct = Math.min(100, Math.round((sunnah.currentDayIndex / sunnah.planDays.length) * 100));
+            const mPct = Math.min(100, Math.round((mutun.activeMatn.currentProgress / mutun.activeMatn.totalItems) * 100));
+            const pPct = Math.min(100, Math.round((poetry.activePoem.currentProgress / poetry.activePoem.totalVerses) * 100));
+
+            // بيانات آخر 14 يوماً للمخطط البياني
+            const last14 = [];
+            for (let i = -13; i <= 0; i++) {
+                const dStr = getDateStrOffset(i);
+                const isFull = !!(appState.completedFullDays && appState.completedFullDays[dStr]);
+                const hasAny = isFull
+                    || q.logs.some(l => l.date === dStr)
+                    || sunnah.logs.some(l => l.date === dStr)
+                    || mutun.logs.some(l => l.date === dStr)
+                    || poetry.logs.some(l => l.date === dStr)
+                    || ((appState.sections.other.dailyCompletions[dStr] || []).length > 0);
+                const dayNum = dStr.split('-')[2];
+                last14.push({ date: dStr, label: toArabicDigits(Number(dayNum)), status: isFull ? 'full' : (hasAny ? 'partial' : 'none') });
+            }
+
+            const renderRing = (pct, color, title, sub) => {
+                const r = 34;
+                const c = 2 * Math.PI * r;
+                const offset = c - (pct / 100) * c;
+                return `
+                    <div class="bg-white dark:bg-sand-800 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-700/60 flex flex-col items-center text-center gap-2">
+                        <div class="relative w-20 h-20 flex items-center justify-center">
+                            <svg class="w-20 h-20 -rotate-90" viewBox="0 0 80 80">
+                                <circle cx="40" cy="40" r="${r}" stroke="currentColor" stroke-width="6" fill="transparent" class="text-slate-100 dark:text-slate-700" />
+                                <circle cx="40" cy="40" r="${r}" stroke="${color}" stroke-width="6" fill="transparent" stroke-dasharray="${c}" stroke-dashoffset="${offset}" stroke-linecap="round" />
+                            </svg>
+                            <span class="absolute text-sm font-bold">${toArabicDigits(pct)}٪</span>
+                        </div>
+                        <div class="space-y-1">
+                            <p class="text-xs font-bold text-slate-900 dark:text-white leading-relaxed">${title}</p>
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">${sub}</p>
+                        </div>
+                    </div>
+                `;
+            };
+
+            return `
+                <div class="space-y-6">
+                    <div>
+                        <h2 class="text-2xl font-bold font-serif text-slate-900 dark:text-white">إحصاءات عامة</h2>
+                        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">متابعة بصرية لمستوى المداومة وتقدم الحفظ والمراجعة</p>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        <div class="bg-white dark:bg-sand-800 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-700/60">
+                            <p class="text-xs text-slate-500">السلسلة المتتالية</p>
+                            <p class="text-2xl font-bold text-brand-600 dark:text-brand-400 mt-1">${toArabicDigits(streak)} <span class="text-xs font-normal">يوم</span></p>
+                        </div>
+                        <div class="bg-white dark:bg-sand-800 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-700/60">
+                            <p class="text-xs text-slate-500">الأيام المكتملة كلياً</p>
+                            <p class="text-2xl font-bold text-slate-900 dark:text-white mt-1">${toArabicDigits(fullDaysCount)} <span class="text-xs font-normal">يوم</span></p>
+                        </div>
+                        <div class="bg-white dark:bg-sand-800 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-700/60">
+                            <p class="text-xs text-slate-500">الختمات المنجزة</p>
+                            <p class="text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-1">${toArabicDigits(q.khatmahCount)}</p>
+                        </div>
+                        <div class="bg-white dark:bg-sand-800 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-700/60">
+                            <p class="text-xs text-slate-500">أيام خطة السنة</p>
+                            <p class="text-2xl font-bold text-amber-600 dark:text-amber-400 mt-1">${toArabicDigits(sunnah.currentDayIndex)} / ${toArabicDigits(sunnah.planDays.length)}</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        ${renderRing(qPct, '#10b981', 'القرآن الكريم', `${toArabicDigits(q.currentJuzProgress)} / ${toArabicDigits(q.totalJuz)} جزء`)}
+                        ${renderRing(sPct, '#f59e0b', 'الجمع بين الصحيحين', `${toArabicDigits(sunnah.currentDayIndex)} / ${toArabicDigits(sunnah.planDays.length)} يوم`)}
+                        ${renderRing(mPct, '#0ea5e9', mutun.activeMatn.name, `${toArabicDigits(mutun.activeMatn.currentProgress)} / ${toArabicDigits(mutun.activeMatn.totalItems)} ${mutun.activeMatn.unit}`)}
+                        ${renderRing(pPct, '#a855f7', poetry.activePoem.title, `${toArabicDigits(poetry.activePoem.currentProgress)} / ${toArabicDigits(poetry.activePoem.totalVerses)} بيت`)}
+                    </div>
+
+                    <div class="bg-white dark:bg-sand-800 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-700/60 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h3 class="text-base font-bold">حصاد الالتزام خلال آخر ١٤ يوماً</h3>
+                            <div class="flex items-center gap-3 text-xs text-slate-500">
+                                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-brand-500"></span> مكتمل كلياً</span>
+                                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-amber-400"></span> إنجاز جزئي</span>
+                                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-slate-200 dark:bg-slate-700"></span> بدون سجل</span>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-7 sm:grid-cols-14 gap-2 pt-2">
+                            ${last14.map(d => {
+                                const barBg = d.status === 'full' ? 'bg-brand-500 h-20' : (d.status === 'partial' ? 'bg-amber-400 h-11' : 'bg-slate-200 dark:bg-slate-700 h-4');
+                                return `
+                                    <div class="flex flex-col items-center justify-end gap-1.5 h-28 group" title="${d.date}">
+                                        <div class="chart-bar-grow w-full max-w-[24px] rounded-t-lg transition-all duration-300 group-hover:opacity-85 group-hover:scale-x-105 ${barBg}"></div>
+                                        <span class="text-[11px] font-medium text-slate-500 group-hover:text-slate-800 dark:group-hover:text-white transition-colors">${d.label}</span>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ==========================================
+        // ٤. صفحة الإعدادات والتثبيت والمزامنة السحابية
+        // ==========================================
+        function renderSettingsView() {
+            const s = appState.settings;
+            const presetFonts = [
+                { id: 'IBM Plex Sans Arabic', label: 'IBM Plex Sans Arabic (الافتراضي)' },
+                { id: 'Tajawal', label: 'تجوال (Tajawal)' },
+                { id: 'Cairo', label: 'القاهرة (Cairo)' },
+                { id: 'Readex Pro', label: 'Readex Pro' },
+                { id: 'Noto Naskh Arabic', label: 'نوتو نسخ (Noto Naskh)' },
+                { id: 'Amiri', label: 'الأميري (Amiri)' }
+            ];
+            const currentSyncCode = window.deemahSyncCode || '';
+            const syncStatusText = window.deemahCloudConnected ? 'متصل ومتزامن لحظياً بين أجهزتك' : 'جاري الاتصال بالمزامنة السحابية...';
+
+            return `
+                <div class="space-y-6">
+                    <div>
+                        <h2 class="text-2xl font-bold font-serif text-slate-900 dark:text-white">الإعدادات والتثبيت</h2>
+                        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">المزامنة السحابية بين الأجهزة، وتثبيت التطبيق، وتخصيص المظهر والخطوط</p>
+                    </div>
+
+                    <!-- بطاقة المزامنة السحابية بين الجوال والحاسب -->
+                    <div class="bg-white dark:bg-sand-800 rounded-2xl p-6 border border-brand-200 dark:border-brand-800/50 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-700/50 pb-2.5">
+                            <div class="flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full ${window.deemahCloudConnected ? 'bg-emerald-500' : 'bg-amber-400'}"></span>
+                                <h3 class="text-base font-bold">المزامنة السحابية بين الجوال والحاسب</h3>
+                            </div>
+                            <span class="text-xs text-brand-600 dark:text-brand-400 font-semibold">${syncStatusText}</span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                            تُحفظ أورادك وسجلاتك تلقائياً في السحابة. لربط جهازك الآخر (جوالك أو حاسبك الآلي) بنفس البيانات، انسخ <strong>رمز المزامنة الخاص بك</strong> أدناه وأدخله في الجهاز الآخر:
+                        </p>
+                        <div class="p-3.5 rounded-xl bg-sand-50 dark:bg-sand-900/50 border border-slate-200/70 dark:border-slate-700/60 flex flex-wrap items-center justify-between gap-3">
+                            <div class="min-w-0">
+                                <p class="text-[11px] text-slate-500">رمز المزامنة الخاص بك:</p>
+                                <p id="sync-code-display" class="text-xs sm:text-sm font-mono font-bold text-slate-900 dark:text-white select-all break-all">${currentSyncCode || 'جاري التوليد...'}</p>
+                            </div>
+                            <button type="button" onclick="copySyncCode()" class="px-4 py-2 rounded-xl bg-brand-500 text-white text-xs font-semibold hover:bg-brand-600 shrink-0">نسخ الرمز</button>
+                        </div>
+                        <form onsubmit="linkDeviceWithSyncCode(event)" class="flex flex-col sm:flex-row gap-2">
+                            <input type="text" id="input-sync-code" placeholder="ألصق رمز المزامنة من جهازك الآخر للربط..." required class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-xs sm:text-sm font-mono">
+                            <button type="submit" class="px-5 py-2.5 rounded-xl bg-slate-800 dark:bg-slate-700 text-white text-xs sm:text-sm font-semibold hover:bg-slate-900 whitespace-nowrap">ربط واستعادة البيانات</button>
+                        </form>
+                    </div>
+
+                    <!-- بطاقة التثبيت على الجوال والحاسب -->
+                    <div class="bg-white dark:bg-sand-800 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-700/60 space-y-4">
+                        <h3 class="text-base font-bold border-b border-slate-100 dark:border-slate-700/50 pb-2">تثبيت دِيمَة كتطبيق على الجوال والحاسب</h3>
+                        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                            يدعم «دِيمَة» التثبيت المباشر كتطبيق مستقل (PWA) يعمل بملء الشاشة ويدعم التصفح دون إنترنت على جميع الأنظمة:
+                        </p>
+                        <div class="flex flex-wrap items-center gap-3">
+                            <button onclick="triggerInstallApp()" class="px-5 py-2.5 rounded-xl bg-brand-500 text-white text-xs sm:text-sm font-semibold hover:bg-brand-600 flex items-center gap-2">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                                <span>تثبيت التطبيق الآن</span>
+                            </button>
+                            <button onclick="downloadStandaloneAppHTML()" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-semibold hover:bg-slate-50 dark:hover:bg-slate-700 flex items-center gap-2">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                                <span>تنزيل نسخة ملف مستقل (HTML)</span>
+                            </button>
+                        </div>
+                            <form onsubmit="applySystemFontName(event)" class="flex flex-col sm:flex-row gap-2 pt-2">
+                                <input type="text" id="custom-system-font-input" value="${s.customFontName || ''}" placeholder="اكتب اسم أي خط مثبت على جهازك (مثل: Sakkal Majalla أو Arial)..." class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-xs sm:text-sm">
+                                <button type="submit" class="px-5 py-2.5 rounded-xl bg-brand-500 text-white text-xs sm:text-sm font-semibold hover:bg-brand-600 whitespace-nowrap">تطبيق الخط</button>
+                            </form>
+
+                            <div class="pt-1 flex flex-wrap items-center gap-2">
+                                <label class="cursor-pointer inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-dashed border-brand-400 dark:border-brand-600 bg-brand-50/40 dark:bg-brand-900/20 text-brand-700 dark:text-brand-300 text-xs font-semibold hover:bg-brand-50 dark:hover:bg-brand-900/30 transition-colors">
+                                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                                    <span>رفع ملفات خط من جهازك (.woff2 / .otf / .ttf)</span>
+                                    <input type="file" accept=".woff2,.woff,.otf,.ttf,font/*" multiple onchange="loadLocalCustomFonts(event)" class="hidden">
+                                </label>
+                                ${s.customFontName ? `<span class="text-xs text-emerald-600 dark:text-emerald-400 font-semibold">الخط المخصص المفعّل: ${s.customFontName}</span>` : ''}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- بطاقة المظهر والتقويم والخطوط -->
+                    <div class="bg-white dark:bg-sand-800 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-700/60 space-y-5">
+                        <h3 class="text-base font-bold border-b border-slate-100 dark:border-slate-700/50 pb-2">المظهر والتقويم والخط</h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold mb-2">مظهر الواجهة</label>
+                                <div class="flex gap-2">
+                                    <button type="button" onclick="setTheme('light')" class="flex-1 py-2.5 px-3 rounded-xl border text-xs font-semibold ${s.theme === 'light' ? 'border-brand-500 bg-brand-50 text-brand-700' : 'border-slate-200 dark:border-slate-700'}">نهاري هادئ</button>
+                                    <button type="button" onclick="setTheme('dark')" class="flex-1 py-2.5 px-3 rounded-xl border text-xs font-semibold ${s.theme === 'dark' ? 'border-brand-500 bg-brand-900/30 text-brand-300' : 'border-slate-200 dark:border-slate-700'}">ليلي مريح</button>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold mb-2">نظام التاريخ</label>
+                                <div class="flex gap-2">
+                                    <button type="button" onclick="setCalendar('hijri')" class="flex-1 py-2.5 px-3 rounded-xl border text-xs font-semibold ${s.calendar === 'hijri' ? 'border-brand-500 bg-brand-50 text-brand-700' : 'border-slate-200 dark:border-slate-700'}">هجري</button>
+                                    <button type="button" onclick="setCalendar('gregorian')" class="flex-1 py-2.5 px-3 rounded-xl border text-xs font-semibold ${s.calendar === 'gregorian' ? 'border-brand-500 bg-brand-50 text-brand-700' : 'border-slate-200 dark:border-slate-700'}">ميلادي</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="space-y-3 pt-2 border-t border-slate-100 dark:border-slate-700/50">
+                            <label class="block text-xs font-semibold">اختر خط التطبيق</label>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                ${presetFonts.map(f => `
+                                    <button type="button" onclick="setAppFont('${f.id}')" class="text-right px-3.5 py-2.5 rounded-xl border text-xs font-medium transition-colors ${s.fontFamily === f.id ? 'border-brand-500 bg-brand-50/70 dark:bg-brand-900/30 text-brand-700 dark:text-brand-300 font-bold' : 'border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/40'}" style="font-family: '${f.id}', sans-serif">
+                                        ${f.label}
+                                    </button>
+                                `).join('')}
+                            </div>
+
+                            <form onsubmit="applySystemFontName(event)" class="flex gap-2 pt-2">
+                                <input type="text" id="custom-system-font-input" value="${s.customFontName || ''}" placeholder="أو اكتب اسم أي خط مثبت على جهازك..." class="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-xs sm:text-sm">
+                                <button type="submit" class="px-4 py-2 rounded-xl bg-brand-500 text-white text-xs font-semibold hover:bg-brand-600">تطبيق</button>
+                            </form>
+
+                            <div class="pt-1">
+                                <label class="cursor-pointer inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-dashed border-slate-300 dark:border-slate-600 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-700/40">
+                                    <span>رفع ملفات خط محلي (.woff2 / .otf / .ttf)</span>
+                                    <input type="file" accept=".woff2,.woff,.otf,.ttf" multiple onchange="loadLocalCustomFonts(event)" class="hidden">
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- بطاقة النسخ الاحتياطي وإدارة البيانات -->
+                    <div class="bg-white dark:bg-sand-800 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-700/60 space-y-4">
+                        <h3 class="text-base font-bold border-b border-slate-100 dark:border-slate-700/50 pb-2">النسخ الاحتياطي وإدارة البيانات</h3>
+                        <div class="flex flex-wrap gap-3">
+                            <button onclick="exportDataJSON()" class="px-4 py-2 rounded-xl bg-brand-500 text-white text-xs sm:text-sm font-semibold hover:bg-brand-600">تصدير نسخة احتياطية (JSON)</button>
+                            <label class="cursor-pointer px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-semibold hover:bg-slate-50 dark:hover:bg-slate-700">
+                                استيراد نسخة احتياطية
+                                <input type="file" accept=".json" onchange="importDataJSON(event)" class="hidden">
+                            </label>
+                            <button onclick="confirmResetApp()" class="px-4 py-2 rounded-xl bg-rose-50 text-rose-600 dark:bg-rose-900/30 dark:text-rose-300 text-xs sm:text-sm font-semibold hover:bg-rose-100">إعادة ضبط التطبيق</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function copySyncCode() {
+            const code = window.deemahSyncCode || '';
+            if (!code) return;
+            const temp = document.createElement('textarea');
+            temp.value = code;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            showToast('تم نسخ رمز المزامنة! ألصقه في جهازك الآخر للربط');
+        }
+
+        async function linkDeviceWithSyncCode(e) {
+            e.preventDefault();
+            const input = document.getElementById('input-sync-code');
+            const newCode = (input?.value || '').trim();
+            if (!newCode) return;
+            if (typeof window.switchCloudSyncCode === 'function') {
+                await window.switchCloudSyncCode(newCode);
+            }
+        }
+
+        function setSubTab(tab) {
+            appState.activeSubTab = tab;
+            renderCurrentView();
+        }
+
+        function calculateStreak() {
+            const fullDays = appState.completedFullDays || {};
+            let streak = 0;
+            let offset = fullDays[getTodayStr()] ? 0 : -1;
+            while (true) {
+                const dateStr = getDateStrOffset(offset);
+                if (fullDays[dateStr]) {
+                    streak++;
+                    offset--;
+                } else {
+                    break;
+                }
+            }
+            return streak;
+        }
+
+        function updateSidebarStreak() {
+            const el = document.getElementById('sidebar-streak');
+            if (el) {
+                el.textContent = toArabicDigits(calculateStreak());
+            }
+        }
+
+        function navigateTo(view) {
+            appState.activeView = view;
+            updateNavigationUI();
+            renderCurrentView();
+            const sidebarNav = document.getElementById('sidebar-nav');
+            if (sidebarNav && window.innerWidth < 1024) {
+                sidebarNav.classList.add('hidden');
+                sidebarNav.classList.remove('flex');
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function updateNavigationUI() {
+            document.querySelectorAll('.nav-item').forEach(btn => {
+                const isActive = btn.getAttribute('data-nav') === appState.activeView;
+                if (isActive) {
+                    btn.classList.add('bg-brand-50', 'dark:bg-brand-900/30', 'text-brand-700', 'dark:text-brand-300', 'font-bold');
+                    btn.classList.remove('text-slate-600', 'dark:text-slate-300', 'hover:bg-slate-100', 'dark:hover:bg-slate-700/50');
+                } else {
+                    btn.classList.remove('bg-brand-50', 'dark:bg-brand-900/30', 'text-brand-700', 'dark:text-brand-300', 'font-bold');
+                    btn.classList.add('text-slate-600', 'dark:text-slate-300', 'hover:bg-slate-100', 'dark:hover:bg-slate-700/50');
+                }
+            });
+        }
+
+        function renderCurrentView() {
+            const container = document.getElementById('app-content');
+            if (!container) return;
+            let html = '';
+            switch (appState.activeView) {
+                case 'dashboard': html = renderDashboardView(); break;
+                case 'quran': html = renderQuranView(); break;
+                case 'sunnah': html = renderSunnahView(); break;
+                case 'mutun': html = renderMutunView(); break;
+                case 'poetry': html = renderPoetryView(); break;
+                case 'other': html = renderOtherView(); break;
+                case 'stats': html = renderStatsView(); break;
+                case 'settings': html = renderSettingsView(); break;
+                default: html = renderDashboardView();
+            }
+            container.innerHTML = `<div class="fade-in">${html}</div>`;
+        }
+
+        // حالات مهام اليوم لكل قسم
+        function getSunnahTodayStatus() {
+            const today = getTodayStr();
+            const sunnah = appState.sections.sunnah;
+            if (!sunnah.dailyTasksStatus[today]) {
+                sunnah.dailyTasksStatus[today] = {
+                    dayIdx: sunnah.currentDayIndex,
+                    hifz: false,
+                    rabt: false,
+                    murajaah: false,
+                    sard: false,
+                    rest: false
+                };
+            }
+            return sunnah.dailyTasksStatus[today];
+        }
+
+        function getSunnahDaySubtasks(dayObj, statusObj) {
+            if (!dayObj) return [];
+            if (dayObj.type === 'rest') {
+                return [{ key: 'rest', label: 'يوم راحة واستدراك', detail: 'مراجعة ما يحتاج تثبيتاً أو أخذ قسط من الراحة', done: !!statusObj.rest }];
+            }
+            if (dayObj.type === 'sard') {
+                return [{ key: 'sard', label: 'سرد المحفوظ', detail: `الأحاديث: ${dayObj.sard || '—'}`, done: !!statusObj.sard }];
+            }
+            const tasks = [];
+            if (dayObj.hifz && dayObj.hifz !== '—') {
+                tasks.push({ key: 'hifz', label: 'الحفظ الجديد', detail: `الأحاديث: ${dayObj.hifz}`, done: !!statusObj.hifz });
+            }
+            if (dayObj.rabt && dayObj.rabt !== '—') {
+                tasks.push({ key: 'rabt', label: 'الربط', detail: `الأحاديث: ${dayObj.rabt}`, done: !!statusObj.rabt });
+            }
+            if (dayObj.murajaah && dayObj.murajaah !== '—') {
+                tasks.push({ key: 'murajaah', label: 'المراجعة', detail: `الأحاديث: ${dayObj.murajaah}`, done: !!statusObj.murajaah });
+            }
+            return tasks;
+        }
+
+        function getMutunTodayStatus() {
+            const today = getTodayStr();
+            const mutun = appState.sections.mutun;
+            if (!mutun.dailyStatus[today]) {
+                mutun.dailyStatus[today] = { hifz: false, rabt: false, prevReviewIds: [] };
+            }
+            return mutun.dailyStatus[today];
+        }
+
+        function getPoetryTodayStatus() {
+            const today = getTodayStr();
+            const poetry = appState.sections.poetry;
+            if (!poetry.dailyStatus[today]) {
+                poetry.dailyStatus[today] = { hifz: false, rabt: false, prevReviewIds: [] };
+            }
+            return poetry.dailyStatus[today];
+        }
+
+        // إجراءات الإنجاز اليومي
+        function toggleQuranToday() {
+            const today = getTodayStr();
+            const q = appState.sections.quran;
+            const existingIdx = q.logs.findIndex(l => l.date === today);
+            if (existingIdx >= 0) {
+                const removed = q.logs.splice(existingIdx, 1)[0];
+                const restored = Number((q.currentJuzProgress - (removed.amount || q.dailyJuz)).toFixed(2));
+                if (restored < 0 && q.khatmahCount > 0) {
+                    q.khatmahCount -= 1;
+                    q.currentJuzProgress = Number((q.totalJuz + restored).toFixed(2));
+                } else {
+                    q.currentJuzProgress = Math.max(0, restored);
+                }
+            } else {
+                const rangeText = formatJuzRange(q.currentJuzProgress, q.dailyJuz, q.totalJuz);
+                q.currentJuzProgress = Number((q.currentJuzProgress + q.dailyJuz).toFixed(2));
+                if (q.currentJuzProgress >= q.totalJuz) {
+                    q.khatmahCount += 1;
+                    q.currentJuzProgress = 0;
+                    showToast(`مبارك! أتممت الختمة رقم ${toArabicDigits(q.khatmahCount)}`);
+                } else {
+                    showToast(`تم تسجيل الورد القرآني (${rangeText})`);
+                }
+                q.logs.unshift({ date: today, amount: q.dailyJuz, range: rangeText });
+            }
+            saveState();
+            renderCurrentView();
+        }
+
+        function completeQuranToday() {
+            const today = getTodayStr();
+            if (!appState.sections.quran.logs.some(l => l.date === today)) {
+                toggleQuranToday();
+            }
+        }
+
+        function toggleSunnahSubtask(key) {
+            const sunnah = appState.sections.sunnah;
+            const status = getSunnahTodayStatus();
+            const currentDay = sunnah.planDays[status.dayIdx] || sunnah.planDays[0];
+            status[key] = !status[key];
+
+            const subtasks = getSunnahDaySubtasks(currentDay, status);
+            const allDone = subtasks.length > 0 && subtasks.every(t => t.done);
+            const today = getTodayStr();
+            const alreadyLogged = sunnah.logs.some(l => l.date === today && l.dayIdx === status.dayIdx);
+
+            if (allDone && !alreadyLogged) {
+                sunnah.logs.unshift({
+                    date: today,
+                    dayIdx: status.dayIdx,
+                    note: `إتمام ورد ${currentDay.dayLabel}`
+                });
+                if (sunnah.currentDayIndex === status.dayIdx && sunnah.currentDayIndex < sunnah.planDays.length - 1) {
+                    sunnah.currentDayIndex += 1;
+                }
+                showToast(`أحسنت! اكتمل ورد السنة (${currentDay.dayLabel})`);
+            }
+            saveState();
+            renderCurrentView();
+        }
+
+        function toggleMutunTask(type, id = null) {
+            const mutun = appState.sections.mutun;
+            const status = getMutunTodayStatus();
+            const today = getTodayStr();
+            if (type === 'hifz') {
+                status.hifz = !status.hifz;
+                if (status.hifz) {
+                    const start = mutun.activeMatn.currentProgress + 1;
+                    const end = Math.min(mutun.activeMatn.totalItems, mutun.activeMatn.currentProgress + mutun.activeMatn.dailyAmount);
+                    mutun.activeMatn.currentProgress = end;
+                    mutun.logs.unshift({
+                        date: today,
+                        note: `حفظ ${mutun.activeMatn.name} (${toArabicDigits(start)}–${toArabicDigits(end)} ${mutun.activeMatn.unit})`
+                    });
+                    showToast('تم تسجيل حفظ المتن لليوم');
+                }
+            } else if (type === 'rabt') {
+                status.rabt = !status.rabt;
+            } else if (type === 'prev' && id) {
+                const idx = status.prevReviewIds.indexOf(id);
+                if (idx >= 0) status.prevReviewIds.splice(idx, 1);
+                else status.prevReviewIds.push(id);
+            }
+            saveState();
+            renderCurrentView();
+        }
+
+        function togglePoetryTask(type, id = null) {
+            const poetry = appState.sections.poetry;
+            const status = getPoetryTodayStatus();
+            const today = getTodayStr();
+            if (type === 'hifz') {
+                status.hifz = !status.hifz;
+                if (status.hifz) {
+                    const start = poetry.activePoem.currentProgress + 1;
+                    const end = Math.min(poetry.activePoem.totalVerses, poetry.activePoem.currentProgress + poetry.activePoem.dailyAmount);
+                    poetry.activePoem.currentProgress = end;
+                    poetry.logs.unshift({
+                        date: today,
+                        note: `حفظ ${poetry.activePoem.title} (الأبيات ${toArabicDigits(start)}–${toArabicDigits(end)})`
+                    });
+                    showToast('تم تسجيل حفظ الأبيات لليوم');
+                }
+            } else if (type === 'rabt') {
+                status.rabt = !status.rabt;
+            } else if (type === 'prev' && id) {
+                const idx = status.prevReviewIds.indexOf(id);
+                if (idx >= 0) status.prevReviewIds.splice(idx, 1);
+                else status.prevReviewIds.push(id);
+            }
+            saveState();
+            renderCurrentView();
+        }
+
+        function toggleOtherCompletion(id) {
+            const today = getTodayStr();
+            if (!appState.sections.other.dailyCompletions[today]) {
+                appState.sections.other.dailyCompletions[today] = [];
+            }
+            const list = appState.sections.other.dailyCompletions[today];
+            const idx = list.indexOf(id);
+            if (idx >= 0) list.splice(idx, 1);
+            else list.push(id);
+            saveState();
+            renderCurrentView();
+        }
+
+        // ==========================================
+        // ١. لوحة اليوم (Dashboard)
+        // ==========================================
+        function renderDashboardView() {
+            const today = getTodayStr();
+            const weekday = getTodayWeekday();
+            const stats = getTodayCompletionStats();
+            const pct = stats.totalTasks > 0 ? Math.round((stats.completedTasks / stats.totalTasks) * 100) : 0;
+
+            const q = appState.sections.quran;
+            const qDone = q.logs.some(l => l.date === today);
+            const qRange = formatJuzRange(q.currentJuzProgress, q.dailyJuz, q.totalJuz);
+            const qVersesRange = getQuranVersesRange(q.currentJuzProgress, q.dailyJuz, q.totalJuz);
+            const sunnah = appState.sections.sunnah;
+            const sStatus = getSunnahTodayStatus();
+            const currentSunnahDay = sunnah.planDays[sStatus.dayIdx] || sunnah.planDays[0];
+            const sunnahSubtasks = getSunnahDaySubtasks(currentSunnahDay, sStatus);
+
+            const mutun = appState.sections.mutun;
+            const mStatus = getMutunTodayStatus();
+            const mStart = mutun.activeMatn.currentProgress + 1;
+            const mEnd = Math.min(mutun.activeMatn.totalItems, mutun.activeMatn.currentProgress + mutun.activeMatn.dailyAmount);
+
+            const poetry = appState.sections.poetry;
+            const pStatus = getPoetryTodayStatus();
+            const pStart = poetry.activePoem.currentProgress + 1;
+            const pEnd = Math.min(poetry.activePoem.totalVerses, poetry.activePoem.currentProgress + poetry.activePoem.dailyAmount);
+
+            const todayOtherItems = appState.sections.other.items.filter(i => Array.isArray(i.days) && i.days.includes(weekday));
+            const otherDoneIds = appState.sections.other.dailyCompletions[today] || [];
+
+            return `
+                <div class="space-y-6">
+                    <!-- بطاقة الترحيب وشريط التقدم اليومي -->
+                    <div class="stagger-item stagger-1 card-hover bg-white dark:bg-sand-800 rounded-2xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-700/60 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <div>
+                                <h2 class="text-xl sm:text-2xl font-bold font-serif text-slate-900 dark:text-white">أوراد اليوم</h2>
+                                <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">أنجزت ${toArabicDigits(stats.completedTasks)} من أصل ${toArabicDigits(stats.totalTasks)} مهام اليوم</p>
+                            </div>
+                            <span class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold transition-all duration-300 ${stats.isAllComplete ? 'bg-brand-500 text-white shadow-xs complete-glow' : 'bg-brand-50 dark:bg-brand-900/40 text-brand-700 dark:text-brand-300'}">
+                                ${stats.isAllComplete ? 'اكتمل ورد اليوم ✓' : `${toArabicDigits(pct)}٪ مكتمل`}
+                            </span>
+                        </div>
+                        <div class="w-full h-2.5 bg-slate-100 dark:bg-slate-700/70 rounded-full overflow-hidden">
+                            <div class="h-full bg-brand-500 rounded-full transition-all duration-500 ease-out ${pct > 0 ? 'progress-shimmer' : ''}" style="width: ${pct}%"></div>
+                        </div>
+                    </div>
+
+                    <!-- ١. الورد القرآني -->
+                    <div class="stagger-item stagger-2 card-hover bg-white dark:bg-sand-800 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-700/60 space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300">الورد القرآني</span>
+                                <span class="text-xs font-medium text-slate-500 dark:text-slate-400">الختمة ${toArabicDigits(q.khatmahCount + 1)} • ${qRange}</span>
+                            </div>
+                            <button onclick="navigateTo('quran')" class="text-xs text-brand-600 dark:text-brand-400 hover:underline">إعدادات الورد</button>
+                        </div>
+                        <div class="space-y-3">
+                            <div role="checkbox" aria-checked="${qDone}" tabindex="0" onclick="toggleQuranToday()" class="task-row flex items-start gap-3.5 p-3.5 rounded-xl border cursor-pointer select-none ${qDone ? 'bg-emerald-50/50 dark:bg-emerald-900/10 border-emerald-200/70 dark:border-emerald-800/40' : 'border-slate-100 dark:border-slate-700/60 hover:bg-slate-50 dark:hover:bg-slate-700/30'}">
+                                <input type="checkbox" ${qDone ? 'checked' : ''} tabindex="-1" class="checkbox-pop mt-1 w-4 h-4 rounded accent-brand-500 pointer-events-none">
+                                <div class="min-w-0 space-y-1">
+                                    <p class="text-sm font-semibold leading-relaxed ${qDone ? 'line-through text-slate-400' : 'text-slate-800 dark:text-slate-100'}">${qVersesRange}</p>
+                                    <p class="text-xs leading-relaxed text-slate-500 dark:text-slate-400">${q.notes || 'مراجعة يومية متقنة'}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ٢. ورد السنة -->
+                    <div class="stagger-item stagger-3 card-hover bg-white dark:bg-sand-800 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-700/60 space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300">حفظ السنة</span>
+                                <span class="text-xs font-medium text-slate-500 dark:text-slate-400">${currentSunnahDay.dayLabel}</span>
+                            </div>
+                            <button onclick="navigateTo('sunnah')" class="text-xs text-brand-600 dark:text-brand-400 hover:underline">الجدول الكامل</button>
+                        </div>
+                        <div class="space-y-3">
+                            ${sunnahSubtasks.map(t => `
+                                <div role="checkbox" aria-checked="${t.done}" tabindex="0" onclick="toggleSunnahSubtask('${t.key}')" class="task-row flex items-start gap-3.5 p-3.5 rounded-xl border cursor-pointer select-none ${t.done ? 'bg-amber-50/50 dark:bg-amber-900/10 border-amber-200/70 dark:border-amber-800/40' : 'border-slate-100 dark:border-slate-700/60 hover:bg-slate-50 dark:hover:bg-slate-700/30'}">
+                                    <input type="checkbox" ${t.done ? 'checked' : ''} tabindex="-1" class="checkbox-pop mt-1 w-4 h-4 rounded accent-brand-500 pointer-events-none">
+                                    <div class="min-w-0 space-y-1">
+                                        <p class="text-sm font-semibold leading-relaxed ${t.done ? 'line-through text-slate-400' : 'text-slate-800 dark:text-slate-100'}">${t.label}</p>
+                                        <p class="text-xs leading-relaxed text-slate-500 dark:text-slate-400">${t.detail}</p>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <!-- ٣. ورد المتون العلمية -->
+                    <div class="stagger-item stagger-4 card-hover bg-white dark:bg-sand-800 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-700/60 space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-50 dark:bg-sky-900/30 text-sky-700 dark:text-sky-300">المتون العلمية</span>
+                                <span class="text-xs font-medium text-slate-500 dark:text-slate-400">${mutun.activeMatn.name}</span>
+                            </div>
+                            <button onclick="navigateTo('mutun')" class="text-xs text-brand-600 dark:text-brand-400 hover:underline">إدارة المتون</button>
+                        </div>
+                        <div class="space-y-3">
+                            <div role="checkbox" aria-checked="${mStatus.hifz}" tabindex="0" onclick="toggleMutunTask('hifz')" class="task-row flex items-start gap-3.5 p-3.5 rounded-xl border cursor-pointer select-none ${mStatus.hifz ? 'bg-sky-50/50 dark:bg-sky-900/10 border-sky-200/70 dark:border-sky-800/40' : 'border-slate-100 dark:border-slate-700/60 hover:bg-slate-50 dark:hover:bg-slate-700/30'}">
+                                <input type="checkbox" ${mStatus.hifz ? 'checked' : ''} tabindex="-1" class="checkbox-pop mt-1 w-4 h-4 rounded accent-brand-500 pointer-events-none">
+                                <div class="space-y-1">
+                                    <p class="text-sm font-semibold leading-relaxed ${mStatus.hifz ? 'line-through text-slate-400' : 'text-slate-800 dark:text-slate-100'}">حفظ جديد (${mutun.activeMatn.name})</p>
+                                    <p class="text-xs leading-relaxed text-slate-500 dark:text-slate-400">من ${toArabicDigits(mStart)} إلى ${toArabicDigits(mEnd)} ${mutun.activeMatn.unit}</p>
+                                </div>
+                            </div>
+                            <div role="checkbox" aria-checked="${mStatus.rabt}" tabindex="0" onclick="toggleMutunTask('rabt')" class="task-row flex items-start gap-3.5 p-3.5 rounded-xl border cursor-pointer select-none ${mStatus.rabt ? 'bg-sky-50/50 dark:bg-sky-900/10 border-sky-200/70 dark:border-sky-800/40' : 'border-slate-100 dark:border-slate-700/60 hover:bg-slate-50 dark:hover:bg-slate-700/30'}">
+                                <input type="checkbox" ${mStatus.rabt ? 'checked' : ''} tabindex="-1" class="checkbox-pop mt-1 w-4 h-4 rounded accent-brand-500 pointer-events-none">
+                                <div class="space-y-1">
+                                    <p class="text-sm font-semibold leading-relaxed ${mStatus.rabt ? 'line-through text-slate-400' : 'text-slate-800 dark:text-slate-100'}">ربط المحفوظ السابق</p>
+                                    <p class="text-xs leading-relaxed text-slate-500 dark:text-slate-400">${mutun.activeMatn.customRabtText || `ربط آخر ${toArabicDigits(Math.min(10, mutun.activeMatn.currentProgress))} ${mutun.activeMatn.unit}`}</p>
+                                </div>
+                            </div>
+                            ${mutun.previousMutun.map(pm => {
+                                const done = mStatus.prevReviewIds.includes(pm.id);
+                                return `
+                                    <div role="checkbox" aria-checked="${done}" tabindex="0" onclick="toggleMutunTask('prev', '${pm.id}')" class="task-row flex items-start gap-3.5 p-3.5 rounded-xl border cursor-pointer select-none ${done ? 'bg-sky-50/50 dark:bg-sky-900/10 border-sky-200/70 dark:border-sky-800/40' : 'border-slate-100 dark:border-slate-700/60 hover:bg-slate-50 dark:hover:bg-slate-700/30'}">
+                                        <input type="checkbox" ${done ? 'checked' : ''} tabindex="-1" class="checkbox-pop mt-1 w-4 h-4 rounded accent-brand-500 pointer-events-none">
+                                        <div class="space-y-1">
+                                            <p class="text-sm font-semibold leading-relaxed ${done ? 'line-through text-slate-400' : 'text-slate-800 dark:text-slate-100'}">مراجعة: ${pm.name}</p>
+                                            <p class="text-xs leading-relaxed text-slate-500 dark:text-slate-400">${pm.reviewPortion}</p>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+
+                    <!-- ٤. ورد الأشعار والقصائد -->
+                    <div class="stagger-item stagger-5 card-hover bg-white dark:bg-sand-800 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-700/60 space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-purple-50 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300">الأشعار والقصائد</span>
+                                <span class="text-xs font-medium text-slate-500 dark:text-slate-400">${poetry.activePoem.title}</span>
+                            </div>
+                            <button onclick="navigateTo('poetry')" class="text-xs text-brand-600 dark:text-brand-400 hover:underline">إدارة القصائد</button>
+                        </div>
+                        <div class="space-y-3">
+                            <div role="checkbox" aria-checked="${pStatus.hifz}" tabindex="0" onclick="togglePoetryTask('hifz')" class="task-row flex items-start gap-3.5 p-3.5 rounded-xl border cursor-pointer select-none ${pStatus.hifz ? 'bg-purple-50/50 dark:bg-purple-900/10 border-purple-200/70 dark:border-purple-800/40' : 'border-slate-100 dark:border-slate-700/60 hover:bg-slate-50 dark:hover:bg-slate-700/30'}">
+                                <input type="checkbox" ${pStatus.hifz ? 'checked' : ''} tabindex="-1" class="checkbox-pop mt-1 w-4 h-4 rounded accent-brand-500 pointer-events-none">
+                                <div class="space-y-1">
+                                    <p class="text-sm font-semibold leading-relaxed ${pStatus.hifz ? 'line-through text-slate-400' : 'text-slate-800 dark:text-slate-100'}">حفظ جديد (${poetry.activePoem.title})</p>
+                                    <p class="text-xs leading-relaxed text-slate-500 dark:text-slate-400">الأبيات من ${toArabicDigits(pStart)} إلى ${toArabicDigits(pEnd)}</p>
+                                </div>
+                            </div>
+                            <div role="checkbox" aria-checked="${pStatus.rabt}" tabindex="0" onclick="togglePoetryTask('rabt')" class="task-row flex items-start gap-3.5 p-3.5 rounded-xl border cursor-pointer select-none ${pStatus.rabt ? 'bg-purple-50/50 dark:bg-purple-900/10 border-purple-200/70 dark:border-purple-800/40' : 'border-slate-100 dark:border-slate-700/60 hover:bg-slate-50 dark:hover:bg-slate-700/30'}">
+                                <input type="checkbox" ${pStatus.rabt ? 'checked' : ''} tabindex="-1" class="checkbox-pop mt-1 w-4 h-4 rounded accent-brand-500 pointer-events-none">
+                                <div class="space-y-1">
+                                    <p class="text-sm font-semibold leading-relaxed ${pStatus.rabt ? 'line-through text-slate-400' : 'text-slate-800 dark:text-slate-100'}">ربط الأبيات المحفوظة</p>
+                                    <p class="text-xs leading-relaxed text-slate-500 dark:text-slate-400">تسميع متواصل للأبيات من ١ إلى ${toArabicDigits(poetry.activePoem.currentProgress)}</p>
+                                </div>
+                            </div>
+                            ${poetry.previousPoems.map(pp => {
+                                const done = pStatus.prevReviewIds.includes(pp.id);
+                                return `
+                                    <div role="checkbox" aria-checked="${done}" tabindex="0" onclick="togglePoetryTask('prev', '${pp.id}')" class="task-row flex items-start gap-3.5 p-3.5 rounded-xl border cursor-pointer select-none ${done ? 'bg-purple-50/50 dark:bg-purple-900/10 border-purple-200/70 dark:border-purple-800/40' : 'border-slate-100 dark:border-slate-700/60 hover:bg-slate-50 dark:hover:bg-slate-700/30'}">
+                                        <input type="checkbox" ${done ? 'checked' : ''} tabindex="-1" class="checkbox-pop mt-1 w-4 h-4 rounded accent-brand-500 pointer-events-none">
+                                        <div class="space-y-1">
+                                            <p class="text-sm font-semibold leading-relaxed ${done ? 'line-through text-slate-400' : 'text-slate-800 dark:text-slate-100'}">مراجعة: ${pp.title}</p>
+                                            <p class="text-xs leading-relaxed text-slate-500 dark:text-slate-400">${pp.reviewPortion}</p>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+
+                    <!-- ٥. أوراد أخرى -->
+                    <div class="stagger-item stagger-6 card-hover bg-white dark:bg-sand-800 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-700/60 space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-teal-50 dark:bg-teal-900/30 text-teal-700 dark:text-teal-300">أوراد أخرى</span>
+                            <button onclick="navigateTo('other')" class="text-xs text-brand-600 dark:text-brand-400 hover:underline">تخصيص الأوراد</button>
+                        </div>
+                        ${todayOtherItems.length === 0 ? `<p class="text-xs text-slate-500">لا توجد أوراد إضافية مجدولة لهذا اليوم.</p>` : `
+                            <div class="space-y-3">
+                                ${todayOtherItems.map(item => {
+                                    const done = otherDoneIds.includes(item.id);
+                                    return `
+                                        <div role="checkbox" aria-checked="${done}" tabindex="0" onclick="toggleOtherCompletion('${item.id}')" class="task-row flex items-start gap-3.5 p-3.5 rounded-xl border cursor-pointer select-none ${done ? 'bg-teal-50/50 dark:bg-teal-900/10 border-teal-200/70 dark:border-teal-800/40' : 'border-slate-100 dark:border-slate-700/60 hover:bg-slate-50 dark:hover:bg-slate-700/30'}">
+                                            <input type="checkbox" ${done ? 'checked' : ''} tabindex="-1" class="checkbox-pop mt-1 w-4 h-4 rounded accent-brand-500 pointer-events-none">
+                                            <div class="space-y-1">
+                                                <p class="text-sm font-semibold leading-relaxed ${done ? 'line-through text-slate-400' : 'text-slate-800 dark:text-slate-100'}">${item.name}</p>
+                                                <p class="text-xs leading-relaxed text-slate-500 dark:text-slate-400">${item.targetText}</p>
+                                            </div>
+                                        </div>
+                                    `;
+                                }).join('')}
+                            </div>
+                        `}
+                    </div>
+                </div>
+            `;
+        }
+
+        // ==========================================
+        // ٢. صفحات الأقسام الخمسة التفصيلية
+        // ==========================================
+        function setAppFont(fontName) {
+            appState.settings.fontFamily = fontName;
+            applyFontSetting();
+            saveState();
+            renderCurrentView();
+            showToast(`تم تغيير الخط إلى ${fontName}`);
+        }
+
+        function applySystemFontName(event) {
+            event.preventDefault();
+            const input = document.getElementById('custom-system-font-input');
+            const name = (input?.value || '').trim().replace(/^["']+|["']+$/g, '');
+            if (!name) {
+                showToast('يرجى كتابة اسم الخط أولاً', 'error');
+                return;
+            }
+            appState.settings.customFontName = name;
+            appState.settings.fontFamily = name;
+            applyFontSetting();
+            saveState();
+            renderCurrentView();
+            showToast(`تم تطبيق خط "${name}" على كامل الموقع`);
+        }
+
+        async function loadLocalCustomFonts(event) {
+            const files = Array.from(event.target.files || []);
+            if (files.length === 0) return;
+            try {
+                // استخلاص اسم أساسي موحد لعائلة الخط المرفوع من اسم أول ملف
+                const baseName = files[0].name
+                    .replace(/\.[^/.]+$/, '')
+                    .replace(/[-_](light|regular|medium|semibold|bold|extrabold|black|italic)/gi, '')
+                    .trim() || 'CustomUploadedFont';
+
+                for (const file of files) {
+                    const buf = await file.arrayBuffer();
+                    const lower = file.name.toLowerCase();
+
+                    let weight = '400';
+                    if (lower.includes('light')) weight = '300';
+                    else if (lower.includes('medium')) weight = '500';
+                    else if (lower.includes('semibold')) weight = '600';
+                    else if (lower.includes('extrabold')) weight = '800';
+                    else if (lower.includes('bold')) weight = '700';
+                    else if (lower.includes('black')) weight = '900';
+
+                    const face = new FontFace(baseName, buf, { weight, style: 'normal' });
+                    const loadedFace = await face.load();
+                    document.fonts.add(loadedFace);
+                }
+                appState.settings.customFontName = baseName;
+                appState.settings.fontFamily = baseName;
+                applyFontSetting();
+                saveState();
+                renderCurrentView();
+                showToast(`تم تفعيل خط "${baseName}" (${toArabicDigits(files.length)} ملفات)`);
+            } catch (err) {
+                showToast('تعذر تحميل ملف الخط، تأكد من سلامة الملف', 'error');
+            } finally {
+                event.target.value = '';
+            }
+        }
+
+        function setTheme(theme) {
+            appState.settings.theme = theme;
+            applyTheme();
+            saveState();
+            renderCurrentView();
+        }
+
+        function setCalendar(cal) {
+            appState.settings.calendar = cal;
+            updateDateDisplay();
+            saveState();
+            renderCurrentView();
+        }
+
+        function exportDataJSON() {
+            const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `deemah-backup-${getTodayStr()}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('تم تصدير النسخة الاحتياطية');
+        }
+
+        function importDataJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (!imported.sections) throw new Error();
+                    appState = imported;
+                    saveState();
+                    applyTheme();
+                    updateDateDisplay();
+                    updateNavigationUI();
+                    renderCurrentView();
+                    showToast('تم استيراد البيانات بنجاح');
+                } catch {
+                    showToast('ملف غير صالح', 'error');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function confirmResetApp() {
+            showConfirmModal(
+                'إعادة ضبط التطبيق',
+                'سيتم حذف جميع السجلات والخطط والعودة للإعدادات الافتراضية. هل أنت متأكد؟',
+                () => {
+                    localStorage.removeItem(STORAGE_KEY);
+                    appState = JSON.parse(JSON.stringify(defaultState));
+                    saveState();
+                    applyTheme();
+                    updateDateDisplay();
+                    navigateTo('dashboard');
+                    showToast('تمت إعادة الضبط');
+                }
+            );
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initPWAFeatures();
+            applyTheme();
+            updateDateDisplay();
+            updateSidebarStreak();
+
+            document.querySelectorAll('.nav-item').forEach(btn => {
+                btn.addEventListener('click', () => navigateTo(btn.getAttribute('data-nav')));
+            });
+
+            const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+            const sidebarNav = document.getElementById('sidebar-nav');
+            if (mobileMenuBtn && sidebarNav) {
+                mobileMenuBtn.addEventListener('click', () => {
+                    sidebarNav.classList.toggle('hidden');
+                    sidebarNav.classList.toggle('flex');
+                });
+            }
+
+            updateNavigationUI();
+            renderCurrentView();
+        });
+
+        // ==========================================
+        // تهيئة خصائص التطبيق التقدمي (PWA) والتثبيت
+        // ==========================================
+        let deferredInstallPrompt = null;
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+            const headerBtn = document.getElementById('install-app-header-btn');
+            if (headerBtn) {
+                headerBtn.classList.remove('hidden');
+                headerBtn.classList.add('inline-flex');
+            }
+        });
+
+        window.addEventListener('appinstalled', () => {
+            deferredInstallPrompt = null;
+            const headerBtn = document.getElementById('install-app-header-btn');
+            if (headerBtn) {
+                headerBtn.classList.add('hidden');
+                headerBtn.classList.remove('inline-flex');
+            }
+            showToast('تم تثبيت تطبيق دِيمَة بنجاح على جهازك!');
+        });
+
+        async function triggerInstallApp() {
+            if (deferredInstallPrompt) {
+                deferredInstallPrompt.prompt();
+                const { outcome } = await deferredInstallPrompt.userChoice;
+                if (outcome === 'accepted') {
+                    deferredInstallPrompt = null;
+                }
+            } else {
+                navigateTo('settings');
+                showToast('اتبع خطوات التثبيت الموضحة لنوع جهازك');
+            }
+        }
+
+        function initPWAFeatures() {
+            // 1. إنشاء أيقونة SVG عالية الدقة للتطبيق (سحابة الديمة)
+            const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+                <rect width="512" height="512" rx="112" fill="#517f6f"/>
+                <g fill="none" stroke="#ffffff" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M148 310a70 70 0 01-8.4-139.5 100 100 0 01193.4-25.5A80 80 0 01368 310H148z"/>
+                    <path d="M188 365l-15 36M258 365l-15 36M328 365l-15 36"/>
+                </g>
+            </svg>`;
+            const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
+
+            const iconLink = document.getElementById('app-icon-link');
+            const appleLink = document.getElementById('apple-touch-icon-link');
+            if (iconLink) iconLink.href = iconUrl;
+            if (appleLink) appleLink.href = iconUrl;
+
+            // 2. توليد ملف Web App Manifest ديناميكياً
+            const manifest = {
+                name: 'دِيمَة | متابعة الأوراد اليومية',
+                short_name: 'دِيمَة',
+                description: 'تطبيق لمتابعة الأوراد اليومية وحفظ القرآن والسنة والمتون والأشعار',
+                start_url: window.location.href,
+                display: 'standalone',
+                background_color: '#faf9f6',
+                theme_color: '#517f6f',
+                dir: 'rtl',
+                lang: 'ar',
+                icons: [
+                    {
+                        src: iconUrl,
+                        sizes: '512x512',
+                        type: 'image/svg+xml',
+                        purpose: 'any maskable'
+                    }
+                ]
+            };
+            const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+            const manifestLink = document.getElementById('pwa-manifest-link');
+            if (manifestLink) manifestLink.href = URL.createObjectURL(manifestBlob);
+
+            // 3. تسجيل Service Worker للتشغيل دون إنترنت (Offline) عند استضافة الملف
+            if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
+                const swCode = `
+                    const CACHE_NAME = 'deemah-pwa-v1';
+                    self.addEventListener('install', (e) => {
+                        self.skipWaiting();
+                    });
+                    self.addEventListener('activate', (e) => {
+                        e.waitUntil(clients.claim());
+                    });
+                    self.addEventListener('fetch', (e) => {
+                        if (e.request.method !== 'GET') return;
+                        e.respondWith(
+                            fetch(e.request)
+                                .then((res) => {
+                                    const resClone = res.clone();
+                                    caches.open(CACHE_NAME).then((cache) => cache.put(e.request, resClone));
+                                    return res;
+                                })
+                                .catch(() => caches.match(e.request))
+                        );
+                    });
+                `;
+                try {
+                    const swBlob = new Blob([swCode], { type: 'application/javascript' });
+                    navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+                } catch (e) {}
+            }
+        }
+
+        function downloadStandaloneAppHTML() {
+            const docHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+            const blob = new Blob([docHtml], { type: 'text/html;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'Deemah-App.html';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('تم تنزيل نسخة التطبيق المستقلة (Deemah-App.html)');
+        }
+    </script>
+
+    <!-- وحدة المزامنة السحابية الفورية بين الجوال والحاسب -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const SYNC_KEY_STORAGE = 'deemah_cloud_sync_code_v1';
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let unsubscribeSnapshot = null;
+        let isApplyingRemoteUpdate = false;
+        let syncDebounceTimer = null;
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'deemah-default-app';
+
+        function updateSyncBadgeUI(status) {
+            const isOnline = navigator.onLine !== false;
+            const effectiveStatus = !isOnline ? 'offline' : status;
+            window.deemahCloudConnected = (effectiveStatus === 'synced');
+            const badge = document.getElementById('cloud-sync-badge');
+            if (!badge) return;
+
+            if (effectiveStatus === 'synced') {
+                badge.title = 'متصل ومتزامن سحابياً';
+                badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold transition-colors';
+                badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span><span class="hidden sm:inline">متزامن</span>';
+            } else if (effectiveStatus === 'syncing') {
+                badge.title = 'جاري رفع التحديثات للسحابة...';
+                badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-sky-50 dark:bg-sky-900/30 text-sky-700 dark:text-sky-300 text-[10px] font-bold transition-colors';
+                badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-sky-500 animate-ping"></span><span class="hidden sm:inline">يزامن...</span>';
+            } else {
+                badge.title = 'غير متصل بالسحابة — البيانات محفوظة محلياً على جهازك';
+                badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 text-[10px] font-bold transition-colors';
+                badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span><span class="hidden sm:inline">غير متزامن</span>';
+            }
+        }
+
+        window.addEventListener('offline', () => updateSyncBadgeUI('offline'));
+        window.addEventListener('online', () => {
+            if (db && currentUser && window.deemahSyncCode) {
+                window.pushStateToCloud();
+            } else {
+                updateSyncBadgeUI('offline');
+            }
+        });
+
+        function subscribeToSyncCode(syncCode) {
+            if (!db || !currentUser || !syncCode) return;
+            window.deemahSyncCode = syncCode;
+            localStorage.setItem(SYNC_KEY_STORAGE, syncCode);
+
+            if (unsubscribeSnapshot) {
+                unsubscribeSnapshot();
+                unsubscribeSnapshot = null;
+            }
+
+            const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'deemah_profiles', syncCode);
+
+            unsubscribeSnapshot = onSnapshot(docRef, { includeMetadataChanges: true }, (snap) => {
+                if (snap.metadata && snap.metadata.fromCache && !navigator.onLine) {
+                    updateSyncBadgeUI('offline');
+                } else if (snap.metadata && snap.metadata.hasPendingWrites) {
+                    updateSyncBadgeUI('syncing');
+                } else {
+                    updateSyncBadgeUI('synced');
+                }
+
+                if (snap.exists()) {
+                    const data = snap.data();
+                    if (data && data.payload && data.deviceId !== window.deemahDeviceId) {
+                        try {
+                            const remoteState = JSON.parse(data.payload);
+                            if (remoteState && remoteState.sections) {
+                                isApplyingRemoteUpdate = true;
+                                const currentActiveView = appState.activeView;
+                                appState = {
+                                    ...defaultState,
+                                    ...remoteState,
+                                    activeView: currentActiveView
+                                };
+                                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+                                applyTheme();
+                                updateDateDisplay();
+                                updateSidebarStreak();
+                                renderCurrentView();
+                                isApplyingRemoteUpdate = false;
+                            }
+                        } catch (err) {
+                            isApplyingRemoteUpdate = false;
+                        }
+                    }
+                } else {
+                    window.pushStateToCloud();
+                }
+            }, (error) => {
+                console.error('Sync listener error:', error);
+                updateSyncBadgeUI('offline');
+            });
+        }
+
+        window.pushStateToCloud = function() {
+            if (!db || !currentUser || !window.deemahSyncCode || isApplyingRemoteUpdate) return;
+            if (!navigator.onLine) {
+                updateSyncBadgeUI('offline');
+                return;
+            }
+            updateSyncBadgeUI('syncing');
+            clearTimeout(syncDebounceTimer);
+            syncDebounceTimer = setTimeout(async () => {
+                try {
+                    const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'deemah_profiles', window.deemahSyncCode);
+                    await setDoc(docRef, {
+                        payload: JSON.stringify(appState),
+                        updatedAt: Date.now(),
+                        deviceId: window.deemahDeviceId
+                    });
+                    updateSyncBadgeUI('synced');
+                } catch (err) {
+                    console.error('Cloud push error:', err);
+                    updateSyncBadgeUI('offline');
+                }
+            }, 400);
+        };
+
+        window.switchCloudSyncCode = async function(newCode) {
+            if (!db || !currentUser) {
+                showToast('المزامنة السحابية غير متاحة حالياً', 'error');
+                return;
+            }
+            const cleanCode = newCode.trim();
+            const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'deemah_profiles', cleanCode);
+            try {
+                const snap = await getDoc(docRef);
+                if (snap.exists() && snap.data().payload) {
+                    const remoteState = JSON.parse(snap.data().payload);
+                    isApplyingRemoteUpdate = true;
+                    appState = { ...defaultState, ...remoteState, activeView: 'settings' };
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+                    applyTheme();
+                    updateDateDisplay();
+                    updateSidebarStreak();
+                    isApplyingRemoteUpdate = false;
+                    subscribeToSyncCode(cleanCode);
+                    renderCurrentView();
+                    showToast('تم ربط الجهاز واستعادة بياناتك بنجاح!');
+                } else {
+                    subscribeToSyncCode(cleanCode);
+                    window.pushStateToCloud();
+                    renderCurrentView();
+                    showToast('تم إنشاء وربط رمز المزامنة الجديد');
+                }
+            } catch (err) {
+                showToast('تعذر الربط بالرمز المدخل، تأكد من صحته', 'error');
+            }
+        };
+
+        async function initCloudSync() {
+            window.deemahDeviceId = 'dev_' + Math.random().toString(36).slice(2, 11);
+            if (typeof __firebase_config === 'undefined') {
+                updateSyncBadgeUI('offline');
+                return;
+            }
+            try {
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+                currentUser = auth.currentUser;
+                if (!currentUser) {
+                    updateSyncBadgeUI('offline');
+                    return;
+                }
+
+                let savedCode = localStorage.getItem(SYNC_KEY_STORAGE);
+                if (!savedCode) {
+                    savedCode = 'DEEMAH-' + currentUser.uid.slice(0, 8).toUpperCase();
+                }
+                subscribeToSyncCode(savedCode);
+                if (appState.activeView === 'settings') {
+                    renderCurrentView();
+                }
+            } catch (err) {
+                console.error('Firebase init error:', err);
+                updateSyncBadgeUI('offline');
+            }
+        }
+
+        initCloudSync();
+    </script>
+</body>
+</html>
