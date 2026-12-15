@@ -293,57 +293,89 @@
     </div>
 
     <!-- قائمة منبثقة سريعة للأوراد الخمسة من الشريط السفلي في الجوال -->
-    <div id="mobile-wirds-sheet" onclick="if(event.target===this) toggleMobileWirdsSheet(false)" class="lg:hidden fixed inset-0 z-40 hidden bg-slate-900/40 items-end justify-center">
-        <div class="modal-box-anim bg-white dark:bg-sand-800 w-full rounded-t-3xl p-5 pb-24 border-t border-slate-200 dark:border-slate-700 shadow-2xl space-y-3">
-            <div class="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-700/60">
-                <h3 class="text-sm font-bold text-slate-900 dark:text-white">إدارة الأوراد الخمسة</h3>
-                <button type="button" onclick="toggleMobileWirdsSheet(false)" class="text-slate-400 hover:text-slate-700 dark:hover:text-white text-xl leading-none px-2">&times;</button>
+    <div id="mobile-wirds-sheet" onclick="if(event.target===this) toggleMobileWirdsSheet(false)" class="lg:hidden fixed inset-0 z-40 hidden bg-slate-900/45 items-end justify-center">
+        <div class="modal-box-anim bg-white dark:bg-sand-800 w-full rounded-t-3xl p-5 pb-24 border-t border-slate-200 dark:border-slate-700 shadow-2xl space-y-4">
+            <div class="w-10 h-1 rounded-full bg-slate-200 dark:bg-slate-700 mx-auto -mt-1"></div>
+            <div class="flex items-center justify-between pb-2.5 border-b border-slate-100 dark:border-slate-700/60">
+                <div>
+                    <h3 class="text-base font-bold text-slate-900 dark:text-white">الأوراد الخمسة</h3>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400">اختر الورد لإدارته وتعديل مقداره</p>
+                </div>
+                <button type="button" onclick="toggleMobileWirdsSheet(false)" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-300 flex items-center justify-center text-lg leading-none">&times;</button>
             </div>
-            <div class="grid grid-cols-1 gap-2">
-                <button type="button" onclick="navigateTo('quran'); toggleMobileWirdsSheet(false)" class="flex items-center gap-3 p-3 rounded-xl bg-emerald-50/60 dark:bg-emerald-900/20 text-right font-bold text-xs text-slate-800 dark:text-slate-100">
-                    <span class="w-7 h-7 rounded-lg bg-emerald-100 dark:bg-emerald-900/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">📖</span>
-                    <span>الورد القرآني</span>
+            <div id="mobile-wirds-grid" class="grid grid-cols-2 gap-2.5">
+                <button type="button" onclick="navigateTo('quran'); toggleMobileWirdsSheet(false)" class="btn-press flex items-center gap-2.5 p-3 rounded-2xl bg-emerald-50/70 dark:bg-emerald-900/20 border border-emerald-200/60 dark:border-emerald-800/40 text-right">
+                    <span class="w-9 h-9 rounded-xl bg-white dark:bg-sand-800 text-emerald-600 dark:text-emerald-400 border border-emerald-200/60 dark:border-emerald-800/40 flex items-center justify-center shrink-0">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                    </span>
+                    <div class="min-w-0">
+                        <span class="block text-xs font-bold text-slate-900 dark:text-white truncate">الورد القرآني</span>
+                        <span id="sheet-sub-quran" class="block text-[10px] text-emerald-700 dark:text-emerald-400 truncate mt-0.5">مراجعة وتلاوة</span>
+                    </div>
                 </button>
-                <button type="button" onclick="navigateTo('sunnah'); toggleMobileWirdsSheet(false)" class="flex items-center gap-3 p-3 rounded-xl bg-amber-50/60 dark:bg-amber-900/20 text-right font-bold text-xs text-slate-800 dark:text-slate-100">
-                    <span class="w-7 h-7 rounded-lg bg-amber-100 dark:bg-amber-900/50 text-amber-600 dark:text-amber-400 flex items-center justify-center">📚</span>
-                    <span>حفظ السنة</span>
+                <button type="button" onclick="navigateTo('sunnah'); toggleMobileWirdsSheet(false)" class="btn-press flex items-center gap-2.5 p-3 rounded-2xl bg-amber-50/70 dark:bg-amber-900/20 border border-amber-200/60 dark:border-amber-800/40 text-right">
+                    <span class="w-9 h-9 rounded-xl bg-white dark:bg-sand-800 text-amber-600 dark:text-amber-400 border border-amber-200/60 dark:border-amber-800/40 flex items-center justify-center shrink-0">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+                    </span>
+                    <div class="min-w-0">
+                        <span class="block text-xs font-bold text-slate-900 dark:text-white truncate">حفظ السنة</span>
+                        <span id="sheet-sub-sunnah" class="block text-[10px] text-amber-700 dark:text-amber-400 truncate mt-0.5">الجمع بين الصحيحين</span>
+                    </div>
                 </button>
-                <button type="button" onclick="navigateTo('mutun'); toggleMobileWirdsSheet(false)" class="flex items-center gap-3 p-3 rounded-xl bg-sky-50/60 dark:bg-sky-900/20 text-right font-bold text-xs text-slate-800 dark:text-slate-100">
-                    <span class="w-7 h-7 rounded-lg bg-sky-100 dark:bg-sky-900/50 text-sky-600 dark:text-sky-400 flex items-center justify-center">📜</span>
-                    <span>حفظ المتون العلمية</span>
+                <button type="button" onclick="navigateTo('mutun'); toggleMobileWirdsSheet(false)" class="btn-press flex items-center gap-2.5 p-3 rounded-2xl bg-sky-50/70 dark:bg-sky-900/20 border border-sky-200/60 dark:border-sky-800/40 text-right">
+                    <span class="w-9 h-9 rounded-xl bg-white dark:bg-sand-800 text-sky-600 dark:text-sky-400 border border-sky-200/60 dark:border-sky-800/40 flex items-center justify-center shrink-0">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                    </span>
+                    <div class="min-w-0">
+                        <span class="block text-xs font-bold text-slate-900 dark:text-white truncate">المتون العلمية</span>
+                        <span id="sheet-sub-mutun" class="block text-[10px] text-sky-700 dark:text-sky-400 truncate mt-0.5">حفظ ومراجعة</span>
+                    </div>
                 </button>
-                <button type="button" onclick="navigateTo('poetry'); toggleMobileWirdsSheet(false)" class="flex items-center gap-3 p-3 rounded-xl bg-purple-50/60 dark:bg-purple-900/20 text-right font-bold text-xs text-slate-800 dark:text-slate-100">
-                    <span class="w-7 h-7 rounded-lg bg-purple-100 dark:bg-purple-900/50 text-purple-600 dark:text-purple-400 flex items-center justify-center">✍️</span>
-                    <span>حفظ الأشعار والقصائد</span>
+                <button type="button" onclick="navigateTo('poetry'); toggleMobileWirdsSheet(false)" class="btn-press flex items-center gap-2.5 p-3 rounded-2xl bg-purple-50/70 dark:bg-purple-900/20 border border-purple-200/60 dark:border-purple-800/40 text-right">
+                    <span class="w-9 h-9 rounded-xl bg-white dark:bg-sand-800 text-purple-600 dark:text-purple-400 border border-purple-200/60 dark:border-purple-800/40 flex items-center justify-center shrink-0">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>
+                    </span>
+                    <div class="min-w-0">
+                        <span class="block text-xs font-bold text-slate-900 dark:text-white truncate">الأشعار والقصائد</span>
+                        <span id="sheet-sub-poetry" class="block text-[10px] text-purple-700 dark:text-purple-400 truncate mt-0.5">حفظ وتكرار</span>
+                    </div>
                 </button>
-                <button type="button" onclick="navigateTo('other'); toggleMobileWirdsSheet(false)" class="flex items-center gap-3 p-3 rounded-xl bg-teal-50/60 dark:bg-teal-900/20 text-right font-bold text-xs text-slate-800 dark:text-slate-100">
-                    <span class="w-7 h-7 rounded-lg bg-teal-100 dark:bg-teal-900/50 text-teal-600 dark:text-teal-400 flex items-center justify-center">✨</span>
-                    <span>أوراد أخرى</span>
+                <button type="button" onclick="navigateTo('other'); toggleMobileWirdsSheet(false)" class="btn-press col-span-2 flex items-center justify-between gap-3 p-3 rounded-2xl bg-teal-50/70 dark:bg-teal-900/20 border border-teal-200/60 dark:border-teal-800/40 text-right">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="w-9 h-9 rounded-xl bg-white dark:bg-sand-800 text-teal-600 dark:text-teal-400 border border-teal-200/60 dark:border-teal-800/40 flex items-center justify-center shrink-0">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"></path></svg>
+                        </span>
+                        <div class="min-w-0">
+                            <span class="block text-xs font-bold text-slate-900 dark:text-white truncate">أوراد أخرى</span>
+                            <span id="sheet-sub-other" class="block text-[10px] text-teal-700 dark:text-teal-400 truncate mt-0.5">الأذكار والأوراد الأسبوعية المجدولة</span>
+                        </div>
+                    </div>
+                    <svg class="w-4 h-4 text-teal-600 dark:text-teal-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path></svg>
                 </button>
             </div>
         </div>
     </div>
 
     <!-- شريط التنقل السفلي الوحيد للجوال -->
-    <nav id="mobile-bottom-nav" class="lg:hidden fixed bottom-0 inset-x-0 z-50 bg-white dark:bg-sand-800 border-t border-slate-200/80 dark:border-slate-700/60 px-1.5 py-1.5 flex items-center justify-around shadow-lg">
-        <button type="button" data-bottom-nav="dashboard" onclick="toggleMobileWirdsSheet(false); navigateTo('dashboard')" class="bottom-nav-item flex flex-col items-center gap-0.5 px-2 py-1 rounded-xl text-[10.5px] font-semibold transition-colors">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+    <nav id="mobile-bottom-nav" class="lg:hidden fixed bottom-0 inset-x-0 z-50 bg-white dark:bg-sand-800 border-t border-slate-200/80 dark:border-slate-700/60 px-1 py-1.5 grid grid-cols-5 gap-0.5 shadow-lg">
+        <button type="button" data-bottom-nav="dashboard" onclick="toggleMobileWirdsSheet(false); navigateTo('dashboard')" class="bottom-nav-item w-full flex flex-col items-center justify-center gap-0.5 py-1 rounded-xl text-[10.5px] font-semibold whitespace-nowrap transition-colors">
+            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
             <span>اليوم</span>
         </button>
-        <button type="button" data-bottom-nav="wirds" onclick="toggleMobileWirdsSheet()" class="bottom-nav-item flex flex-col items-center gap-0.5 px-2 py-1 rounded-xl text-[10.5px] font-semibold transition-colors">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+        <button type="button" data-bottom-nav="wirds" onclick="toggleMobileWirdsSheet()" class="bottom-nav-item w-full flex flex-col items-center justify-center gap-0.5 py-1 rounded-xl text-[10.5px] font-semibold whitespace-nowrap transition-colors">
+            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
             <span>الأوراد</span>
         </button>
-        <button type="button" data-bottom-nav="courses" onclick="toggleMobileWirdsSheet(false); navigateTo('courses')" class="bottom-nav-item flex flex-col items-center gap-0.5 px-2 py-1 rounded-xl text-[10.5px] font-semibold transition-colors">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+        <button type="button" data-bottom-nav="courses" onclick="toggleMobileWirdsSheet(false); navigateTo('courses')" class="bottom-nav-item w-full flex flex-col items-center justify-center gap-0.5 py-1 rounded-xl text-[10.5px] font-semibold whitespace-nowrap transition-colors">
+            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
             <span>المقررات</span>
         </button>
-        <button type="button" data-bottom-nav="stats" onclick="toggleMobileWirdsSheet(false); navigateTo('stats')" class="bottom-nav-item flex flex-col items-center gap-0.5 px-2 py-1 rounded-xl text-[10.5px] font-semibold transition-colors">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+        <button type="button" data-bottom-nav="stats" onclick="toggleMobileWirdsSheet(false); navigateTo('stats')" class="bottom-nav-item w-full flex flex-col items-center justify-center gap-0.5 py-1 rounded-xl text-[10.5px] font-semibold whitespace-nowrap transition-colors">
+            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
             <span>الإحصاءات</span>
         </button>
-        <button type="button" data-bottom-nav="settings" onclick="toggleMobileWirdsSheet(false); navigateTo('settings')" class="bottom-nav-item flex flex-col items-center gap-0.5 px-2 py-1 rounded-xl text-[10.5px] font-semibold transition-colors">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+        <button type="button" data-bottom-nav="settings" onclick="toggleMobileWirdsSheet(false); navigateTo('settings')" class="bottom-nav-item w-full flex flex-col items-center justify-center gap-0.5 py-1 rounded-xl text-[10.5px] font-semibold whitespace-nowrap transition-colors">
+            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
             <span>الإعدادات</span>
         </button>
     </nav>
@@ -1333,55 +1365,55 @@
             return `
                 <div class="space-y-5">
                     <!-- شريط التنقل بين اليوم والأيام السابقة للاستدراك -->
-                    <div class="bg-white dark:bg-sand-800 rounded-2xl p-3 border border-slate-200/80 dark:border-slate-700/60 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-                        <div class="flex items-center justify-between sm:justify-start gap-1 flex-nowrap overflow-x-auto w-full sm:w-auto">
-                            <button type="button" onclick="shiftDashboardDate(-1)" title="اليوم السابق" class="btn-press p-1.5 sm:p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 shrink-0">
-                                <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path></svg>
+                    <div class="bg-white dark:bg-sand-800 rounded-2xl p-2.5 sm:p-3 border border-slate-200/80 dark:border-slate-700/60 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div class="flex items-center justify-between sm:justify-start gap-1 flex-nowrap w-full sm:w-auto">
+                            <button type="button" onclick="shiftDashboardDate(-1)" title="اليوم السابق" class="btn-press p-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 shrink-0">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path></svg>
                             </button>
                             ${recentDaysBar}
-                            <button type="button" onclick="shiftDashboardDate(1)" ${!isPastDay ? 'disabled' : ''} title="اليوم التالي" class="btn-press p-1.5 sm:p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-40 shrink-0">
-                                <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path></svg>
+                            <button type="button" onclick="shiftDashboardDate(1)" ${!isPastDay ? 'disabled' : ''} title="اليوم التالي" class="btn-press p-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-40 shrink-0">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path></svg>
                             </button>
                         </div>
-                        <div class="flex items-center justify-between sm:justify-end gap-2 pt-1 sm:pt-0 border-t sm:border-t-0 border-slate-100 dark:border-slate-700/50">
-                            <span class="text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400">تاريخ مخصص:</span>
+                        <div class="flex items-center justify-between sm:justify-end gap-2 pt-1.5 sm:pt-0 border-t sm:border-t-0 border-slate-100 dark:border-slate-700/50">
+                            <span class="text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400 whitespace-nowrap">تاريخ مخصص:</span>
                             <input type="date" value="${targetDate}" max="${today}" onchange="setDashboardTargetDate(this.value)" class="px-2.5 py-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-xs font-semibold">
                         </div>
                     </div>
 
                     <!-- تنبيه وضع استدراك الماضي أو تنبيه فوائت أمس -->
                     ${isPastDay ? `
-                        <div class="bg-brand-50/90 dark:bg-brand-900/30 border border-brand-200 dark:border-brand-700/60 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
-                            <div class="flex items-center gap-2.5">
-                                <span class="w-8 h-8 rounded-xl bg-brand-100 dark:bg-brand-800/60 text-brand-700 dark:text-brand-300 flex items-center justify-center shrink-0">
+                        <div class="bg-brand-50/90 dark:bg-brand-900/30 border border-brand-200 dark:border-brand-700/60 rounded-2xl p-3.5 flex items-center justify-between gap-2.5">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span class="w-7 h-7 rounded-xl bg-brand-100 dark:bg-brand-800/60 text-brand-700 dark:text-brand-300 flex items-center justify-center shrink-0">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                                 </span>
-                                <div>
-                                    <p class="text-xs sm:text-sm font-bold text-brand-900 dark:text-brand-200">وضع استدراك الفوائت: ${formatDisplayDate(parseDateStr(targetDate))}</p>
-                                    <p class="text-[11px] text-brand-700 dark:text-brand-300">أي ورد تنجزه هنا سيُحتسب في سجل هذا اليوم ويحدّث تقدمك وسلسلة الالتزام تلقائياً.</p>
+                                <div class="min-w-0">
+                                    <p class="text-xs font-bold text-brand-900 dark:text-brand-200 truncate">استدراك: ${formatDisplayDate(parseDateStr(targetDate))}</p>
+                                    <p class="text-[10.5px] text-brand-700 dark:text-brand-300 truncate">تُحتسب المهام المنجزة ضمن سجل هذا اليوم</p>
                                 </div>
                             </div>
-                            <button type="button" onclick="setDashboardTargetDate('${today}')" class="btn-press px-3.5 py-1.5 rounded-xl bg-brand-600 text-white text-xs font-bold hover:bg-brand-700">العودة لليوم الحالي</button>
+                            <button type="button" onclick="setDashboardTargetDate('${today}')" class="btn-press px-3 py-1.5 rounded-xl bg-brand-600 text-white text-[11px] font-bold hover:bg-brand-700 whitespace-nowrap shrink-0">العودة لليوم</button>
                         </div>
                     ` : yesterdayMissedCount > 0 ? `
-                        <div class="bg-brand-50/80 dark:bg-brand-900/25 border border-brand-200/80 dark:border-brand-800/40 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3">
-                            <div class="flex items-center gap-2.5">
-                                <span class="w-2.5 h-2.5 rounded-full bg-brand-500 shrink-0"></span>
-                                <p class="text-xs font-semibold text-brand-900 dark:text-brand-200">لديك <strong>${toArabicDigits(yesterdayMissedCount)}</strong> مهام غير مكتملة من يوم أمس (${formatDisplayDate(parseDateStr(yesterdayStr))})</p>
+                        <div class="bg-brand-50/80 dark:bg-brand-900/25 border border-brand-200/80 dark:border-brand-800/40 rounded-2xl p-3 flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span class="w-2 h-2 rounded-full bg-brand-500 shrink-0"></span>
+                                <p class="text-[11.5px] sm:text-xs font-semibold text-brand-900 dark:text-brand-200 truncate">فوائت أمس: <strong>${toArabicDigits(yesterdayMissedCount)}</strong> مهام غير مكتملة</p>
                             </div>
-                            <button type="button" onclick="setDashboardTargetDate('${yesterdayStr}')" class="btn-press px-3.5 py-1.5 rounded-xl bg-brand-600 text-white text-xs font-bold hover:bg-brand-700">استدراك فوائت أمس</button>
+                            <button type="button" onclick="setDashboardTargetDate('${yesterdayStr}')" class="btn-press px-3 py-1.5 rounded-xl bg-brand-600 text-white text-[11px] font-bold hover:bg-brand-700 whitespace-nowrap shrink-0">استدراك أمس</button>
                         </div>
                     ` : ''}
 
                     <!-- بطاقة الترحيب وإنجاز اليوم -->
-                    <div class="card-hover relative overflow-hidden bg-gradient-to-bl from-white via-brand-50/50 to-amber-50/30 dark:from-sand-800 dark:via-brand-900/25 dark:to-sand-800 rounded-3xl p-5 sm:p-7 border border-brand-200/70 dark:border-brand-800/40 ${isAllComplete ? 'complete-glow border-brand-500 dark:border-brand-500' : ''} shadow-xs">
-                        <div class="relative flex flex-col sm:flex-row sm:items-center justify-between gap-5">
-                            <div class="space-y-2.5 flex-1">
-                                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full ${isPastDay ? 'bg-amber-100/90 dark:bg-amber-900/50 text-amber-800 dark:text-amber-300' : 'bg-brand-100/80 dark:bg-brand-900/50 text-brand-700 dark:text-brand-300'} text-xs font-bold">
+                    <div class="card-hover relative overflow-hidden bg-gradient-to-bl from-white via-brand-50/50 to-amber-50/30 dark:from-sand-800 dark:via-brand-900/25 dark:to-sand-800 rounded-3xl p-4 sm:p-7 border border-brand-200/70 dark:border-brand-800/40 ${isAllComplete ? 'complete-glow border-brand-500 dark:border-brand-500' : ''} shadow-xs">
+                        <div class="relative flex flex-col sm:flex-row sm:items-center justify-between gap-4 sm:gap-5">
+                            <div class="space-y-2 flex-1 min-w-0">
+                                <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full ${isPastDay ? 'bg-amber-100/90 dark:bg-amber-900/50 text-amber-800 dark:text-amber-300' : 'bg-brand-100/80 dark:bg-brand-900/50 text-brand-700 dark:text-brand-300'} text-[11px] font-bold whitespace-nowrap">
                                     <span>✦</span>
                                     <span>${isPastDay ? 'استدراك: ' + formatDisplayDate(parseDateStr(targetDate)) : (isAllComplete ? 'إنجاز مكتمل بحمد الله' : 'ورد اليوم المبارك')}</span>
                                 </div>
-                                <h2 class="text-xl sm:text-2xl font-bold font-serif text-slate-900 dark:text-white leading-snug">
+                                <h2 class="text-lg sm:text-2xl font-bold font-serif text-slate-900 dark:text-white leading-snug">
                                     ${isAllComplete
                                         ? (isPastDay ? 'اكتمل استدراك أوراد هذا اليوم بحمد الله ✨' : 'بارك الله في همّتك! أتممت أورادك اليومية 🎉')
                                         : (isPastDay ? 'استدرك ما فاتك من أوراد هذا اليوم' : 'اجعل ليومك نصيباً ثابتاً من القرآن والعلم')}
@@ -1393,9 +1425,9 @@
                             </div>
 
                             <!-- حلقة التقدم الدائرية -->
-                            <div class="flex sm:flex-col items-center justify-between sm:justify-center gap-3 bg-white/90 dark:bg-sand-900/70 px-5 py-4 rounded-2xl border border-slate-200/70 dark:border-slate-700/50 shrink-0">
-                                <div class="relative w-24 h-24 flex items-center justify-center">
-                                    <svg class="w-24 h-24 -rotate-90" viewBox="0 0 100 100">
+                            <div class="flex sm:flex-col items-center justify-between sm:justify-center gap-3 bg-white/90 dark:bg-sand-900/70 px-4 py-3 sm:px-5 sm:py-4 rounded-2xl border border-slate-200/70 dark:border-slate-700/50 shrink-0">
+                                <div class="relative w-16 h-16 sm:w-24 sm:h-24 flex items-center justify-center shrink-0">
+                                    <svg class="w-16 h-16 sm:w-24 sm:h-24 -rotate-90" viewBox="0 0 100 100">
                                         <circle cx="50" cy="50" r="${ringRadius}" stroke="currentColor" stroke-width="8" fill="transparent" class="text-slate-100 dark:text-slate-700/80" />
                                         <circle cx="50" cy="50" r="${ringRadius}" stroke="url(#deemahRingGrad)" stroke-width="8" fill="transparent" stroke-dasharray="${ringCircumference}" stroke-dashoffset="${ringOffset}" stroke-linecap="round" class="transition-all duration-700" />
                                         <defs>
@@ -1406,55 +1438,55 @@
                                         </defs>
                                     </svg>
                                     <div class="absolute inset-0 flex flex-col items-center justify-center">
-                                        <span class="text-xl font-bold text-slate-900 dark:text-white">${toArabicDigits(overallPct)}٪</span>
+                                        <span class="text-base sm:text-xl font-bold text-slate-900 dark:text-white">${toArabicDigits(overallPct)}٪</span>
                                     </div>
                                 </div>
-                                <div class="text-right sm:text-center">
-                                    <p class="text-xs font-bold text-slate-800 dark:text-slate-100">${toArabicDigits(completedTasks)} من ${toArabicDigits(totalTasks)} مهام</p>
-                                    <p class="text-[11px] text-slate-500 dark:text-slate-400">${isAllComplete ? 'يوم مكتمل ✨' : 'متبقي ' + toArabicDigits(totalTasks - completedTasks)}</p>
+                                <div class="text-left sm:text-center">
+                                    <p class="text-xs font-bold text-slate-800 dark:text-slate-100 whitespace-nowrap">${toArabicDigits(completedTasks)} من ${toArabicDigits(totalTasks)} مهام</p>
+                                    <p class="text-[11px] text-slate-500 dark:text-slate-400 whitespace-nowrap">${isAllComplete ? 'يوم مكتمل ✨' : 'متبقي ' + toArabicDigits(totalTasks - completedTasks)}</p>
                                 </div>
                             </div>
                         </div>
                     </div>
 
                     <!-- بطاقة ١: الورد القرآني -->
-                    <div class="card-hover bg-white dark:bg-sand-800 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-700/60 border-r-4 border-r-emerald-500 space-y-3.5">
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                            <div class="flex items-center gap-3">
-                                <div class="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 border border-emerald-200/60 dark:border-emerald-800/40 flex items-center justify-center shrink-0">
-                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                    <div class="card-hover bg-white dark:bg-sand-800 rounded-2xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-700/60 border-r-4 border-r-emerald-500 space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 border border-emerald-200/60 dark:border-emerald-800/40 flex items-center justify-center shrink-0">
+                                    <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
                                 </div>
-                                <div>
-                                    <div class="flex items-center gap-2">
-                                        <h3 class="text-base font-bold text-slate-900 dark:text-white">${q.title}</h3>
-                                        ${q.travelOrSickHalf ? '<span class="px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300 text-[10px] font-bold">رخصة السفر/المرض (½)</span>' : ''}
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-1.5">
+                                        <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white truncate">${q.title}</h3>
+                                        ${q.travelOrSickHalf ? '<span class="px-1.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300 text-[10px] font-bold whitespace-nowrap shrink-0">رخصة ½</span>' : ''}
                                     </div>
-                                    <span class="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">${qDone ? '١ / ١ منجز' : '٠ / ١ متبقي'}</span>
+                                    <span class="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 block">${qDone ? '١ / ١ منجز' : '٠ / ١ متبقي'}</span>
                                 </div>
                             </div>
-                            <div class="flex items-center gap-1.5">
-                                <button type="button" onclick="toggleQuranTravelSickMode()" title="تخفيف الورد إلى النصف في السفر أو المرض" class="btn-press px-2.5 py-1 rounded-lg border text-[11px] font-semibold ${q.travelOrSickHalf ? 'bg-amber-500 text-white border-amber-500' : 'bg-slate-50 dark:bg-sand-900/50 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-amber-400'}">
-                                    ${q.travelOrSickHalf ? 'وضع السفر/المرض: مفعّل ✓' : 'وضع السفر/المرض (½)'}
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <button type="button" onclick="toggleQuranTravelSickMode()" title="تخفيف الورد إلى النصف في السفر أو المرض" class="btn-press px-2 sm:px-2.5 py-1 rounded-lg border text-[10.5px] sm:text-[11px] font-semibold whitespace-nowrap ${q.travelOrSickHalf ? 'bg-amber-500 text-white border-amber-500' : 'bg-slate-50 dark:bg-sand-900/50 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-amber-400'}">
+                                    ${q.travelOrSickHalf ? 'السفر (½) ✓' : 'السفر/المرض (½)'}
                                 </button>
-                                <button onclick="navigateTo('quran')" class="btn-press px-3 py-1 rounded-lg bg-emerald-50/70 dark:bg-emerald-900/20 text-xs font-semibold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100">إدارة الورد</button>
+                                <button onclick="navigateTo('quran')" class="btn-press px-2.5 sm:px-3 py-1 rounded-lg bg-emerald-50/70 dark:bg-emerald-900/20 text-[11px] sm:text-xs font-semibold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 whitespace-nowrap">إدارة الورد</button>
                             </div>
                         </div>
                         ${renderTaskCheckboxRow(`مراجعة ${qRange}`, qVerses, qDone, `completeQuranToday('${targetDate}')`)}
                     </div>
 
                     <!-- بطاقة ٢: حفظ السنة -->
-                    <div class="card-hover bg-white dark:bg-sand-800 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-700/60 border-r-4 border-r-amber-500 space-y-3.5">
+                    <div class="card-hover bg-white dark:bg-sand-800 rounded-2xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-700/60 border-r-4 border-r-amber-500 space-y-3">
                         <div class="flex items-center justify-between gap-2">
-                            <div class="flex items-center gap-3">
-                                <div class="w-9 h-9 rounded-xl bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 border border-amber-200/60 dark:border-amber-800/40 flex items-center justify-center shrink-0">
-                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 border border-amber-200/60 dark:border-amber-800/40 flex items-center justify-center shrink-0">
+                                    <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
                                 </div>
-                                <div>
-                                    <h3 class="text-base font-bold text-slate-900 dark:text-white">حفظ السنة <span class="text-xs font-normal text-slate-500">(${currentSunnahDay.dayLabel} من ${toArabicDigits(sunnah.planDays.length)})</span></h3>
-                                    <span class="text-[11px] font-semibold text-amber-600 dark:text-amber-400">${toArabicDigits(sunnahDoneCount)} / ${toArabicDigits(sunnahSubtasks.length)} مهام</span>
+                                <div class="min-w-0">
+                                    <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white truncate">حفظ السنة <span class="text-[11px] sm:text-xs font-normal text-slate-500">(${currentSunnahDay.dayLabel} من ${toArabicDigits(sunnah.planDays.length)})</span></h3>
+                                    <span class="text-[11px] font-semibold text-amber-600 dark:text-amber-400 block">${toArabicDigits(sunnahDoneCount)} / ${toArabicDigits(sunnahSubtasks.length)} مهام</span>
                                 </div>
                             </div>
-                            <button onclick="navigateTo('sunnah')" class="btn-press px-3 py-1 rounded-lg bg-amber-50/70 dark:bg-amber-900/20 text-xs font-semibold text-amber-700 dark:text-amber-300 hover:bg-amber-100">إدارة الورد</button>
+                            <button onclick="navigateTo('sunnah')" class="btn-press px-2.5 sm:px-3 py-1 rounded-lg bg-amber-50/70 dark:bg-amber-900/20 text-[11px] sm:text-xs font-semibold text-amber-700 dark:text-amber-300 hover:bg-amber-100 whitespace-nowrap shrink-0">إدارة الورد</button>
                         </div>
                         <div class="space-y-2">
                             ${sunnahSubtasks.map(t => renderTaskCheckboxRow(t.label, '', t.done, `toggleSunnahTask('${t.key}', '${targetDate}')`)).join('')}
@@ -1462,18 +1494,18 @@
                     </div>
 
                     <!-- بطاقة ٣: حفظ المتون العلمية -->
-                    <div class="card-hover bg-white dark:bg-sand-800 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-700/60 border-r-4 border-r-sky-500 space-y-3.5">
+                    <div class="card-hover bg-white dark:bg-sand-800 rounded-2xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-700/60 border-r-4 border-r-sky-500 space-y-3">
                         <div class="flex items-center justify-between gap-2">
-                            <div class="flex items-center gap-3">
-                                <div class="w-9 h-9 rounded-xl bg-sky-50 dark:bg-sky-900/30 text-sky-600 dark:text-sky-400 border border-sky-200/60 dark:border-sky-800/40 flex items-center justify-center shrink-0">
-                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-sky-50 dark:bg-sky-900/30 text-sky-600 dark:text-sky-400 border border-sky-200/60 dark:border-sky-800/40 flex items-center justify-center shrink-0">
+                                    <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
                                 </div>
-                                <div>
-                                    <h3 class="text-base font-bold text-slate-900 dark:text-white">${mutun.title}</h3>
-                                    <span class="text-[11px] font-semibold text-sky-600 dark:text-sky-400">${toArabicDigits(mutunDoneCount)} / ${toArabicDigits(mutunTotalCount)} مهام</span>
+                                <div class="min-w-0">
+                                    <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white truncate">${mutun.title}</h3>
+                                    <span class="text-[11px] font-semibold text-sky-600 dark:text-sky-400 block">${toArabicDigits(mutunDoneCount)} / ${toArabicDigits(mutunTotalCount)} مهام</span>
                                 </div>
                             </div>
-                            <button onclick="navigateTo('mutun')" class="btn-press px-3 py-1 rounded-lg bg-sky-50/70 dark:bg-sky-900/20 text-xs font-semibold text-sky-700 dark:text-sky-300 hover:bg-sky-100">إدارة الورد</button>
+                            <button onclick="navigateTo('mutun')" class="btn-press px-2.5 sm:px-3 py-1 rounded-lg bg-sky-50/70 dark:bg-sky-900/20 text-[11px] sm:text-xs font-semibold text-sky-700 dark:text-sky-300 hover:bg-sky-100 whitespace-nowrap shrink-0">إدارة الورد</button>
                         </div>
                         <div class="space-y-2">
                             ${renderTaskCheckboxRow(mHifzLabel, `التقدم الكلي: ${toArabicDigits(m.currentProgress)} من ${toArabicDigits(m.totalItems)} ${m.unit}`, mStatus.hifz, `toggleMutunTask('hifz', null, '${targetDate}')`)}
@@ -1483,18 +1515,18 @@
                     </div>
 
                     <!-- بطاقة ٤: حفظ الأشعار والقصائد -->
-                    <div class="card-hover bg-white dark:bg-sand-800 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-700/60 border-r-4 border-r-purple-500 space-y-3.5">
+                    <div class="card-hover bg-white dark:bg-sand-800 rounded-2xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-700/60 border-r-4 border-r-purple-500 space-y-3">
                         <div class="flex items-center justify-between gap-2">
-                            <div class="flex items-center gap-3">
-                                <div class="w-9 h-9 rounded-xl bg-purple-50 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400 border border-purple-200/60 dark:border-purple-800/40 flex items-center justify-center shrink-0">
-                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-purple-50 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400 border border-purple-200/60 dark:border-purple-800/40 flex items-center justify-center shrink-0">
+                                    <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>
                                 </div>
-                                <div>
-                                    <h3 class="text-base font-bold text-slate-900 dark:text-white">${poetry.title}</h3>
-                                    <span class="text-[11px] font-semibold text-purple-600 dark:text-purple-400">${toArabicDigits(poetryDoneCount)} / ${toArabicDigits(poetryTotalCount)} مهام</span>
+                                <div class="min-w-0">
+                                    <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white truncate">${poetry.title}</h3>
+                                    <span class="text-[11px] font-semibold text-purple-600 dark:text-purple-400 block">${toArabicDigits(poetryDoneCount)} / ${toArabicDigits(poetryTotalCount)} مهام</span>
                                 </div>
                             </div>
-                            <button onclick="navigateTo('poetry')" class="btn-press px-3 py-1 rounded-lg bg-purple-50/70 dark:bg-purple-900/20 text-xs font-semibold text-purple-700 dark:text-purple-300 hover:bg-purple-100">إدارة الورد</button>
+                            <button onclick="navigateTo('poetry')" class="btn-press px-2.5 sm:px-3 py-1 rounded-lg bg-purple-50/70 dark:bg-purple-900/20 text-[11px] sm:text-xs font-semibold text-purple-700 dark:text-purple-300 hover:bg-purple-100 whitespace-nowrap shrink-0">إدارة الورد</button>
                         </div>
                         <div class="space-y-2">
                             ${renderTaskCheckboxRow(pHifzLabel, `التقدم الكلي: ${toArabicDigits(p.currentProgress)} من ${toArabicDigits(p.totalVerses)} بيت`, pStatus.hifz, `togglePoetryTask('hifz', null, '${targetDate}')`)}
@@ -1504,18 +1536,18 @@
                     </div>
 
                     <!-- بطاقة ٥: أوراد أخرى -->
-                    <div class="card-hover bg-white dark:bg-sand-800 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-700/60 border-r-4 border-r-teal-500 space-y-3.5">
+                    <div class="card-hover bg-white dark:bg-sand-800 rounded-2xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-700/60 border-r-4 border-r-teal-500 space-y-3">
                         <div class="flex items-center justify-between gap-2">
-                            <div class="flex items-center gap-3">
-                                <div class="w-9 h-9 rounded-xl bg-teal-50 dark:bg-teal-900/30 text-teal-600 dark:text-teal-400 border border-teal-200/60 dark:border-teal-800/40 flex items-center justify-center shrink-0">
-                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"></path></svg>
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-teal-50 dark:bg-teal-900/30 text-teal-600 dark:text-teal-400 border border-teal-200/60 dark:border-teal-800/40 flex items-center justify-center shrink-0">
+                                    <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"></path></svg>
                                 </div>
-                                <div>
-                                    <h3 class="text-base font-bold text-slate-900 dark:text-white">${isPastDay ? 'الأوراد الإضافية لهذا اليوم' : 'أوراد اليوم الإضافية'}</h3>
-                                    <span class="text-[11px] font-semibold text-teal-600 dark:text-teal-400">${toArabicDigits(otherDoneCount)} / ${toArabicDigits(dayOtherItems.length)} مهام</span>
+                                <div class="min-w-0">
+                                    <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white truncate">${isPastDay ? 'الأوراد الإضافية' : 'أوراد اليوم الإضافية'}</h3>
+                                    <span class="text-[11px] font-semibold text-teal-600 dark:text-teal-400 block">${toArabicDigits(otherDoneCount)} / ${toArabicDigits(dayOtherItems.length)} مهام</span>
                                 </div>
                             </div>
-                            <button onclick="navigateTo('other')" class="btn-press px-3 py-1 rounded-lg bg-teal-50/70 dark:bg-teal-900/20 text-xs font-semibold text-teal-700 dark:text-teal-300 hover:bg-teal-100">إدارة الورد</button>
+                            <button onclick="navigateTo('other')" class="btn-press px-2.5 sm:px-3 py-1 rounded-lg bg-teal-50/70 dark:bg-teal-900/20 text-[11px] sm:text-xs font-semibold text-teal-700 dark:text-teal-300 hover:bg-teal-100 whitespace-nowrap shrink-0">إدارة الورد</button>
                         </div>
                         ${dayOtherItems.length === 0
                             ? '<p class="text-xs text-slate-500 py-2">لا توجد أوراد إضافية مجدولة لهذا اليوم.</p>'
@@ -1524,28 +1556,28 @@
                     </div>
 
                     <!-- بطاقة ٦ مستقلة: منجز المقررات اليومي -->
-                    <div class="card-hover bg-white dark:bg-sand-800 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-700/60 border-r-4 border-r-indigo-500 space-y-3.5">
+                    <div class="card-hover bg-white dark:bg-sand-800 rounded-2xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-700/60 border-r-4 border-r-indigo-500 space-y-3">
                         <div class="flex items-center justify-between gap-2">
-                            <div class="flex items-center gap-3">
-                                <div class="w-9 h-9 rounded-xl bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 border border-indigo-200/60 dark:border-indigo-800/40 flex items-center justify-center shrink-0">
-                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 border border-indigo-200/60 dark:border-indigo-800/40 flex items-center justify-center shrink-0">
+                                    <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
                                 </div>
-                                <div>
-                                    <h3 class="text-base font-bold text-slate-900 dark:text-white">منجز المقررات اليومي</h3>
-                                    <span class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400">${toArabicDigits(dayCoursesEntries.length)} منجزات مسجلة في هذا اليوم</span>
+                                <div class="min-w-0">
+                                    <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white truncate">منجز المقررات اليومي</h3>
+                                    <span class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 block">${toArabicDigits(dayCoursesEntries.length)} منجزات مسجلة</span>
                                 </div>
                             </div>
-                            <button onclick="navigateTo('courses')" class="btn-press px-3 py-1 rounded-lg bg-indigo-50/70 dark:bg-indigo-900/20 text-xs font-semibold text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100">إدارة الورد</button>
+                            <button onclick="navigateTo('courses')" class="btn-press px-2.5 sm:px-3 py-1 rounded-lg bg-indigo-50/70 dark:bg-indigo-900/20 text-[11px] sm:text-xs font-semibold text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 whitespace-nowrap shrink-0">إدارة الورد</button>
                         </div>
                         ${dayCoursesEntries.length === 0
-                            ? '<div onclick="navigateTo(\'courses\')" class="cursor-pointer p-3.5 rounded-xl bg-sand-50/70 dark:bg-sand-900/40 border border-dashed border-slate-300 dark:border-slate-700 text-xs text-slate-500 dark:text-slate-400 hover:border-indigo-400 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"><span class="leading-relaxed">لم يُسجل منجز للمقررات في هذا اليوم — اضغط لتدوين ما قرأته أو شاهدته أو راجعته</span><span class="self-end sm:self-center inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 font-bold whitespace-nowrap shrink-0">+ تدوين</span></div>'
+                            ? '<div onclick="navigateTo(\'courses\')" class="cursor-pointer p-3 rounded-xl bg-sand-50/70 dark:bg-sand-900/40 border border-dashed border-slate-300 dark:border-slate-700 text-xs text-slate-500 dark:text-slate-400 hover:border-indigo-400 transition-colors flex items-center justify-between gap-2"><span class="truncate">اضغط لتدوين ما قرأته أو شاهدته أو راجعته اليوم</span><span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 font-bold whitespace-nowrap shrink-0">+ تدوين</span></div>'
                             : `<div class="space-y-2">${dayCoursesEntries.slice(0, 3).map(c => `
                                 <div class="p-3 rounded-xl bg-indigo-50/40 dark:bg-indigo-900/15 border border-indigo-200/50 dark:border-indigo-800/30 flex items-center justify-between gap-2">
                                     <div class="min-w-0">
                                         <p class="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 truncate">${c.courseName} <span class="font-normal text-indigo-600 dark:text-indigo-400">(${toArabicDigits(c.portion)})</span></p>
                                         <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${toArabicDigits(c.details)}</p>
                                     </div>
-                                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-white dark:bg-sand-800 text-indigo-700 dark:text-indigo-300 border border-indigo-100 dark:border-indigo-800/40 shrink-0">${c.category === 'reading' ? 'مقروءة' : c.category === 'watching' ? 'مشاهدة' : 'مراجعة'}</span>
+                                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-white dark:bg-sand-800 text-indigo-700 dark:text-indigo-300 border border-indigo-100 dark:border-indigo-800/40 whitespace-nowrap shrink-0">${c.category === 'reading' ? 'مقروءة' : c.category === 'watching' ? 'مشاهدة' : 'مراجعة'}</span>
                                 </div>
                             `).join('')}</div>`
                         }
@@ -2495,6 +2527,17 @@
             const isHidden = sheet.classList.contains('hidden');
             const shouldShow = typeof forceState === 'boolean' ? forceState : isHidden;
             if (shouldShow) {
+                const q = appState.sections.quran;
+                const sunnah = appState.sections.sunnah;
+                const mutun = appState.sections.mutun;
+                const poetry = appState.sections.poetry;
+                const other = appState.sections.other;
+                const setSub = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+                setSub('sheet-sub-quran', `${toArabicDigits(q.currentJuzProgress)} / ${toArabicDigits(q.totalJuz)} جزء`);
+                setSub('sheet-sub-sunnah', `اليوم ${toArabicDigits(sunnah.currentDayIndex + 1)} من ${toArabicDigits(sunnah.planDays.length)}`);
+                setSub('sheet-sub-mutun', mutun.activeMatn.name);
+                setSub('sheet-sub-poetry', poetry.activePoem.title);
+                setSub('sheet-sub-other', `${toArabicDigits(other.items.length)} أوراد مجدولة`);
                 sheet.classList.remove('hidden');
                 sheet.classList.add('flex');
             } else {
@@ -2638,14 +2681,14 @@
                     </form>
 
                     <!-- سجل المنجزات مع التصفية -->
-                    <div class="bg-white dark:bg-sand-800 rounded-2xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-700/60 space-y-4">
-                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-700/50 pb-3">
+                    <div class="bg-white dark:bg-sand-800 rounded-2xl p-4 sm:p-6 border border-slate-200/80 dark:border-slate-700/60 space-y-4">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-b border-slate-100 dark:border-slate-700/50 pb-3">
                             <h3 class="text-base font-bold">سجل المنجزات السابقة</h3>
-                            <div class="flex flex-wrap gap-1.5">
-                                <button type="button" onclick="setCourseFilter('all')" class="btn-press px-3 py-1 rounded-lg text-xs font-semibold ${currentFilter === 'all' ? 'bg-brand-500 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}">الكل (${toArabicDigits(entries.length)})</button>
-                                <button type="button" onclick="setCourseFilter('reading')" class="btn-press px-3 py-1 rounded-lg text-xs font-semibold ${currentFilter === 'reading' ? 'bg-emerald-600 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}">مقروءة (${toArabicDigits(readCount)})</button>
-                                <button type="button" onclick="setCourseFilter('watching')" class="btn-press px-3 py-1 rounded-lg text-xs font-semibold ${currentFilter === 'watching' ? 'bg-sky-600 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}">مشاهدة (${toArabicDigits(watchCount)})</button>
-                                <button type="button" onclick="setCourseFilter('review')" class="btn-press px-3 py-1 rounded-lg text-xs font-semibold ${currentFilter === 'review' ? 'bg-amber-600 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}">مراجعة (${toArabicDigits(reviewCount)})</button>
+                            <div class="grid grid-cols-4 sm:flex items-center gap-1.5 w-full sm:w-auto">
+                                <button type="button" onclick="setCourseFilter('all')" class="btn-press px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold whitespace-nowrap text-center ${currentFilter === 'all' ? 'bg-brand-500 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}">الكل (${toArabicDigits(entries.length)})</button>
+                                <button type="button" onclick="setCourseFilter('reading')" class="btn-press px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold whitespace-nowrap text-center ${currentFilter === 'reading' ? 'bg-emerald-600 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}">مقروءة (${toArabicDigits(readCount)})</button>
+                                <button type="button" onclick="setCourseFilter('watching')" class="btn-press px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold whitespace-nowrap text-center ${currentFilter === 'watching' ? 'bg-sky-600 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}">مشاهدة (${toArabicDigits(watchCount)})</button>
+                                <button type="button" onclick="setCourseFilter('review')" class="btn-press px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold whitespace-nowrap text-center ${currentFilter === 'review' ? 'bg-amber-600 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}">مراجعة (${toArabicDigits(reviewCount)})</button>
                             </div>
                         </div>
 
