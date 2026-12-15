@@ -764,6 +764,7 @@
                     const loadedState = {
                         ...defaultState,
                         ...parsed,
+                        activeView: 'dashboard',
                         selectedDateStr: null,
                         completedFullDays: parsed.completedFullDays || {},
                         settings: { ...defaultState.settings, ...(parsed.settings || {}) },
@@ -895,7 +896,8 @@
                 if (appState.selectedDateStr && appState.selectedDateStr !== getTodayStr()) {
                     syncFullCompletionForDate(appState.selectedDateStr);
                 }
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+                const stateToPersist = { ...appState, activeView: 'dashboard' };
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(stateToPersist));
                 localStorage.setItem('deemah_gh_updated_at_v1', String(Date.now()));
                 updateSidebarStreak();
                 if (typeof pushStateToCloud === 'function') {
@@ -3147,12 +3149,16 @@
                     const cloudPayload = JSON.parse(file.content);
                     const localUpdated = Number(localStorage.getItem('deemah_gh_updated_at_v1') || 0);
                     if (cloudPayload.state && (!localUpdated || cloudPayload.updatedAt > localUpdated)) {
-                        localStorage.setItem(STORAGE_KEY, JSON.stringify(cloudPayload.state));
+                        const syncedState = { ...cloudPayload.state, activeView: 'dashboard' };
+                        localStorage.setItem(STORAGE_KEY, JSON.stringify(syncedState));
                         localStorage.setItem('deemah_gh_updated_at_v1', String(cloudPayload.updatedAt));
+                        const currentActiveView = appState.activeView || 'dashboard';
                         appState = loadState();
+                        appState.activeView = currentActiveView;
                         applyTheme();
                         updateDateDisplay();
                         updateSidebarStreak();
+                        updateNavHighlight();
                         renderCurrentView();
                         if (!silent) showToast('تمت مزامنة البيانات من السحابة بنجاح');
                     }
@@ -3176,9 +3182,10 @@
             if (!token) return;
 
             updateCloudSyncBadge('syncing', 'حفظ...');
+            const stateToSync = { ...appState, activeView: 'dashboard' };
             const payload = JSON.stringify({
                 updatedAt: Number(localStorage.getItem('deemah_gh_updated_at_v1') || Date.now()),
-                state: appState
+                state: stateToSync
             }, null, 2);
 
             try {
