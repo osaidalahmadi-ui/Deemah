@@ -3234,6 +3234,18 @@
             ta.remove();
         }
 
+        function copyCloudFieldValue(inputName, emptyMsg, successMsg) {
+            const form = document.getElementById('cloud-sync-form');
+            const input = form ? form.querySelector(`[name="${inputName}"]`) : null;
+            const cfg = getCloudConfig();
+            const val = (input ? input.value : (inputName === 'ghToken' ? cfg.token : cfg.gistId) || '').trim();
+            if (!val) {
+                showToast(emptyMsg, 'error');
+                return;
+            }
+            copyTextFallback(val, successMsg);
+        }
+
         function renderSettingsView() {
             const cfg = getCloudConfig();
             const fonts = [
@@ -3280,7 +3292,7 @@
                     </div>
 
                     <!-- المزامنة السحابية -->
-                    <form onsubmit="saveCloudSyncSettings(event)" class="bg-white dark:bg-sand-800 rounded-2xl p-4 sm:p-6 border border-slate-200/80 dark:border-slate-700/60 shadow-2xs space-y-4">
+                    <form id="cloud-sync-form" onsubmit="saveCloudSyncSettings(event)" class="bg-white dark:bg-sand-800 rounded-2xl p-4 sm:p-6 border border-slate-200/80 dark:border-slate-700/60 shadow-2xs space-y-4">
                         <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-700/60 pb-2.5">
                             <h3 class="text-base font-bold text-slate-900 dark:text-white">المزامنة السحابية (GitHub Gist)</h3>
                             <span class="text-xs font-bold ${cfg.token ? 'text-emerald-600' : 'text-amber-600'}">${cfg.token ? '● مفعّلة' : '○ غير مفعّلة'}</span>
@@ -3298,7 +3310,8 @@
                         <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
                             <div class="flex flex-wrap gap-2">
                                 <button type="button" onclick="pullStateFromCloud(false)" class="btn-press px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold hover:border-brand-400">مزامنة الآن</button>
-                                ${cfg.token ? `<button type="button" onclick="copyTextFallback('${cfg.token}', 'تم نسخ رمز الوصول')" class="btn-press px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold hover:border-brand-400">نسخ Token</button>` : ''}
+                                <button type="button" onclick="copyCloudFieldValue('ghToken', 'لا يوجد Token لنسخه', 'تم نسخ رمز الوصول Token')" class="btn-press px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold hover:border-brand-400">نسخ Token</button>
+                                <button type="button" onclick="copyCloudFieldValue('ghGistId', 'لا يوجد Gist ID لنسخه', 'تم نسخ معرّف المزامنة Gist ID')" class="btn-press px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold hover:border-brand-400">نسخ ID</button>
                             </div>
                             <button type="submit" class="btn-press px-5 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-xs sm:text-sm font-semibold">حفظ وتفعيل المزامنة</button>
                         </div>
