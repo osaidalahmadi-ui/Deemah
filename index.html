@@ -660,7 +660,7 @@
             { surah: 'الإسراء', ayah: 1 }, { surah: 'الإسراء', ayah: 99 },
             { surah: 'الكهف', ayah: 75 }, { surah: 'طه', ayah: 1 },
             { surah: 'الأنبياء', ayah: 1 }, { surah: 'الحج', ayah: 1 },
-            { surah: 'المؤمنون', ayah: 1 }, { surah: 'الفرقان', ayah: 21 },
+            { surah: 'المؤمنون', ayah: 1 }, { surah: 'النور', ayah: 21 },
             { surah: 'الفرقان', ayah: 21 }, { surah: 'الشعراء', ayah: 111 },
             { surah: 'النمل', ayah: 56 }, { surah: 'القصص', ayah: 51 },
             { surah: 'العنكبوت', ayah: 46 }, { surah: 'لقمان', ayah: 22 },
@@ -849,7 +849,7 @@
                     };
                     if (Array.isArray(loadedState.sections.sunnah.planDays)) {
                         loadedState.sections.sunnah.planDays.forEach((d, idx) => {
-                            if (d) {
+                            if (d && (!d.dayLabel || /^اليوم [٠-٩0-9]+$/.test(d.dayLabel))) {
                                 d.dayLabel = `اليوم ${toArabicDigits(idx + 1)}`;
                             }
                         });
@@ -952,12 +952,12 @@
                         if (it.status === 'new') it.status = 'active';
                         if (it.status === 'previous') it.status = 'memorized';
                     });
-                    return applyStreak23Update(applySunnahDay73Update(loadedState));
+                    return applyStreakRepair(applyStreak23Update(applySunnahDay73Update(loadedState)));
                 }
             } catch (e) {
                 console.error('Error loading state:', e);
             }
-            return applyStreak23Update(applySunnahDay73Update(JSON.parse(JSON.stringify(defaultState))));
+            return applyStreakRepair(applyStreak23Update(applySunnahDay73Update(JSON.parse(JSON.stringify(defaultState)))));
         }
 
         // تحديث لمرة واحدة: الجمع بين الصحيحين، المجلد ١ من ٦، ورد ٢٠٢٦-١٢-١٦ هو اليوم ٧٣ وما قبله منجز في موعده
@@ -1021,6 +1021,18 @@
             return state;
         }
 
+        // تحديث لمرة واحدة: إعادة أيام الالتزام التي ربما ألغاها احتساب أوراد أضيفت لاحقاً
+        function applyStreakRepair(state) {
+            if (state.streakRepairApplied) return state;
+            state.completedFullDays = { ...(state.completedFullDays || {}) };
+            for (let k = 1; k <= 23; k++) {
+                const d = new Date(2026, 11, 16 - k);
+                state.completedFullDays[`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`] = true;
+            }
+            state.streakRepairApplied = true;
+            return state;
+        }
+
         function saveState() {
             try {
                 syncFullCompletionForDate(getTodayStr());
@@ -1061,7 +1073,8 @@
         }
 
         function syncFullCompletionForDate(dateStr) {
-            const { isAllComplete } = getCompletionStatsForDate(dateStr);
+            const { isAllComplete, totalTasks } = getCompletionStatsForDate(dateStr);
+            if (totalTasks === 0 && dateStr < getTodayStr()) return;
             if (!appState.completedFullDays) appState.completedFullDays = {};
             const wasComplete = !!appState.completedFullDays[dateStr];
             if (isAllComplete) {
@@ -1307,24 +1320,24 @@
                 if (sectionKey === 'sunnah') {
                     const st = getSunnahStatusForDate(dStr);
                     const dObj = appState.sections.sunnah.planDays[st.dayIdx];
-                    const subs = getSunnahDaySubtasks(dObj, st);
+                    const subs = getSunnahTasksForDate(dStr);
                     return subs.length > 0 && subs.every(t => t.done);
                 }
                 if (sectionKey === 'mutun') {
-                    const tasks = getMutunDailyTasksList();
+                    const tasks = getMutunTasksForDate(dStr);
                     if (tasks.length === 0) return false;
                     const st = getMutunStatusForDate(dStr);
                     return tasks.every(t => !!st[t.taskKey]);
                 }
                 if (sectionKey === 'poetry') {
-                    const tasks = getPoetryDailyTasksList();
+                    const tasks = getPoetryTasksForDate(dStr);
                     if (tasks.length === 0) return false;
                     const st = getPoetryStatusForDate(dStr);
                     return tasks.every(t => !!st[t.taskKey]);
                 }
                 if (sectionKey === 'other') {
                     const wd = getWeekdayForDateStr(dStr);
-                    const items = appState.sections.other.items.filter(i => Array.isArray(i.days) && i.days.includes(wd));
+                    const items = getOtherItemsForDate(dStr);
                     if (items.length === 0) return false;
                     const doneIds = appState.sections.other.dailyCompletions[dStr] || [];
                     return items.every(i => doneIds.includes(i.id));
@@ -1409,6 +1422,49 @@
             return getSunnahStatusForDate(getTodayStr());
         }
 
+        // لا يُطالَب بورد في الأيام التي قبل إضافته إلى الموقع
+        function getItemStartDate(id, startDate) {
+            if (startDate) return startDate;
+            const m = /^(?:m|p|o|plan)_(\d{10,})$/.exec(id || '');
+            if (!m) return null;
+            const d = new Date(Number(m[1]));
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        function isItemDue(item, dateStr) {
+            const start = getItemStartDate(item.id, item.startDate);
+            return !start || dateStr >= start;
+        }
+
+        function getSunnahTasksForDate(dateStr) {
+            const sunnah = appState.sections.sunnah;
+            const st = getSunnahStatusForDate(dateStr);
+            const tasks = getSunnahDaySubtasks(sunnah.planDays[st.dayIdx] || sunnah.planDays[0], st);
+            const start = getItemStartDate(sunnah.activePlanId, sunnah.startDate);
+            return (!start || dateStr >= start || tasks.some(t => t.done)) ? tasks : [];
+        }
+
+        function filterDueTasks(section, tasks, status, dateStr) {
+            return tasks.filter(t => {
+                const item = (section.items || []).find(i => i.id === t.itemId);
+                return !item || isItemDue(item, dateStr) || !!status[t.taskKey];
+            });
+        }
+
+        function getMutunTasksForDate(dateStr) {
+            return filterDueTasks(appState.sections.mutun, getMutunDailyTasksList(dateStr), getMutunStatusForDate(dateStr), dateStr);
+        }
+
+        function getPoetryTasksForDate(dateStr) {
+            return filterDueTasks(appState.sections.poetry, getPoetryDailyTasksList(dateStr), getPoetryStatusForDate(dateStr), dateStr);
+        }
+
+        function getOtherItemsForDate(dateStr) {
+            const wd = getWeekdayForDateStr(dateStr);
+            const done = appState.sections.other.dailyCompletions[dateStr] || [];
+            return appState.sections.other.items.filter(i => Array.isArray(i.days) && i.days.includes(wd) && (isItemDue(i, dateStr) || done.includes(i.id)));
+        }
+
         function getSunnahDaySubtasks(dayObj, statusObj) {
             if (!dayObj) return [];
             const tasks = [];
@@ -1462,6 +1518,66 @@
             renderCurrentView();
         }
 
+        // ورد المراجعة لليوم: يثبت من أول علامة صح فيه، حتى لا يتغير تحت اليد بعد كل إنجاز
+        function getReviewPlanForDate(section, memorizedItems, quota, totalKey, dateStr) {
+            const frozen = section.reviewDayPlan?.[dateStr];
+            if (frozen) return frozen;
+            const plan = [];
+            let remaining = quota;
+            const first = (section.reviewItemIndex || 0) % memorizedItems.length;
+            for (let step = 0; step < memorizedItems.length && remaining > 0; step++) {
+                const item = memorizedItems[(first + step) % memorizedItems.length];
+                const cursor = (item.reviewCursor || 0) < item[totalKey] ? (item.reviewCursor || 0) : 0;
+                const take = Math.min(remaining, item[totalKey] - cursor);
+                plan.push({ id: item.id, start: cursor + 1, take });
+                remaining -= take;
+            }
+            return plan;
+        }
+
+        function applyReviewToggle(section, tasks, taskObj, status, dateStr, totalKey) {
+            if (!section.reviewDayPlan) section.reviewDayPlan = {};
+            if (!section.reviewDayPlan[dateStr]) {
+                section.reviewDayPlan[dateStr] = tasks
+                    .filter(t => t.kind === 'prev_review')
+                    .map(t => ({ id: t.itemId, start: t.revStart, take: t.takeAmount }));
+            }
+            const plan = section.reviewDayPlan[dateStr];
+            const item = section.items.find(i => i.id === taskObj.itemId);
+            const end = taskObj.revStart - 1 + taskObj.takeAmount;
+            item.reviewCursor = status[taskObj.taskKey] ? (end >= item[totalKey] ? 0 : end) : taskObj.revStart - 1;
+
+            // الدور التالي: أول عنصر في ورد اليوم لم يُختم
+            const memorized = section.items.filter(i => i.status === 'memorized');
+            let next = null;
+            for (const e of plan) {
+                const it = memorized.find(i => i.id === e.id);
+                if (!it) continue;
+                if (status['rev_' + e.id] && e.start - 1 + e.take >= it[totalKey]) { next = memorized.indexOf(it) + 1; continue; }
+                next = memorized.indexOf(it);
+                break;
+            }
+            if (next !== null && memorized.length) section.reviewItemIndex = next % memorized.length;
+            if (!plan.some(e => status['rev_' + e.id])) delete section.reviewDayPlan[dateStr];
+        }
+
+        // مهام اليوم تثبت من أول علامة صح، حتى لا ينتقل الورد إلى المقدار التالي بعد إنجازه
+        function getFrozenDayTasks(section, dateStr, textKey) {
+            const frozen = section.dayTasks?.[dateStr];
+            if (!frozen) return null;
+            return frozen
+                .map(t => ({ t, item: (section.items || []).find(i => i.id === t.itemId) }))
+                .filter(x => x.item)
+                .map(({ t, item }) => ({ ...t, contentLines: extractSliceFromLines(item[textKey], t.sliceStart, t.sliceEnd) }));
+        }
+
+        function freezeDayTasks(section, tasks, dateStr) {
+            if (!section.dayTasks) section.dayTasks = {};
+            if (!section.dayTasks[dateStr]) {
+                section.dayTasks[dateStr] = tasks.map(({ contentLines, ...rest }) => rest);
+            }
+        }
+
         function getMutunStatusForDate(dateStr) {
             const mutun = appState.sections.mutun;
             if (!mutun.dailyStatus) mutun.dailyStatus = {};
@@ -1469,11 +1585,13 @@
             return mutun.dailyStatus[dateStr];
         }
 
-        function getMutunDailyTasksList() {
+        function getMutunDailyTasksList(dateStr = getActiveTargetDateStr()) {
             const mutun = appState.sections.mutun;
             const cfg = mutun.config || { dailyNew: 5, rabtMode: 'from_start', rabtLastCount: 15, dailyReview: 20 };
             const items = mutun.items || [];
             const tasks = [];
+            const frozenTasks = getFrozenDayTasks(mutun, dateStr, 'contentText');
+            if (frozenTasks) return frozenTasks;
 
             // ١. اختيار المسار الرئيسي النشط (أول عنصر قيد الحفظ أو في الانتظار) + أي عناصر مستقلة (parallel)
             const activeQueue = items.filter(i => i.status === 'active' || i.status === 'queued');
@@ -1492,6 +1610,7 @@
                     taskKey: `hifz_${item.id}`,
                     itemId: item.id,
                     kind: 'new_hifz',
+                    sliceStart: start, sliceEnd: end,
                     isPoetry: false,
                     label: `حفظ جديد: ${item.name} (${unit} ${toArabicDigits(start)}–${toArabicDigits(end)})`,
                     subLabel: `${item.author ? item.author + ' • ' : ''}التقدم: ${toArabicDigits(item.currentProgress)} من ${toArabicDigits(item.totalItems)} ${unit}`,
@@ -1509,6 +1628,7 @@
                         taskKey: `rabt_${item.id}`,
                         itemId: item.id,
                         kind: 'new_rabt',
+                        sliceStart: rabtStart, sliceEnd: rabtEnd,
                         isPoetry: false,
                         label: `ربط (${item.name}): ${rabtDesc}`,
                         subLabel: '',
@@ -1520,26 +1640,26 @@
             // ٢. مراجعة المحفوظ السابق (تدور على المتون المحفوظة بالمقدار اليومي المحدد)
             const memorizedItems = items.filter(i => i.status === 'memorized');
             if (memorizedItems.length > 0 && (cfg.dailyReview || 0) > 0) {
-                let remainingQuota = Number(cfg.dailyReview) || 20;
-                const cursorIdx = (mutun.reviewItemIndex || 0) % memorizedItems.length;
-                for (let step = 0; step < memorizedItems.length && remainingQuota > 0; step++) {
-                    const mItem = memorizedItems[(cursorIdx + step) % memorizedItems.length];
+                for (const planned of getReviewPlanForDate(mutun, memorizedItems, Number(cfg.dailyReview) || 20, 'totalItems', dateStr)) {
+                    const mItem = items.find(i => i.id === planned.id);
+                    if (!mItem) continue;
                     const unit = mItem.unit || 'سطر';
-                    const revStart = (mItem.reviewCursor || 0) + 1;
-                    const take = Math.min(remainingQuota, mItem.totalItems - (mItem.reviewCursor || 0));
+                    const revStart = planned.start;
+                    const take = planned.take;
                     const revEnd = revStart + take - 1;
                     const revLines = extractSliceFromLines(mItem.contentText, revStart, revEnd);
                     tasks.push({
                         taskKey: `rev_${mItem.id}`,
                         itemId: mItem.id,
                         kind: 'prev_review',
+                        sliceStart: revStart, sliceEnd: revEnd,
                         takeAmount: take,
+                        revStart,
                         isPoetry: false,
                         label: `مراجعة متن محفوظ: ${mItem.name} (${unit} ${toArabicDigits(revStart)}–${toArabicDigits(revEnd)})`,
                         subLabel: `${mItem.author ? mItem.author + ' • ' : ''}من المحفوظ السابق (${toArabicDigits(mItem.totalItems)} ${unit})`,
                         contentLines: revLines
                     });
-                    remainingQuota -= take;
                 }
             }
             return tasks;
@@ -1549,8 +1669,9 @@
             const mutun = appState.sections.mutun;
             const cfg = mutun.config || { dailyNew: 5 };
             const status = getMutunStatusForDate(targetDate);
-            const tasks = getMutunDailyTasksList();
+            const tasks = getMutunDailyTasksList(targetDate);
             const taskObj = tasks.find(t => t.taskKey === taskKey);
+            freezeDayTasks(mutun, tasks, targetDate);
             status[taskKey] = !status[taskKey];
 
             if (taskObj) {
@@ -1559,6 +1680,7 @@
                     const dailyAmt = Number(cfg.dailyNew || 5);
                     if (taskObj.kind === 'new_hifz') {
                         if (status[taskKey]) {
+                            status['amt_' + taskKey] = Math.min(dailyAmt, Math.max(0, item.totalItems - item.currentProgress));
                             item.currentProgress = Math.min(item.totalItems, item.currentProgress + dailyAmt);
                             mutun.logs.push({ date: targetDate, itemName: item.name, note: `حفظ ${toArabicDigits(dailyAmt)} ${item.unit}` });
                             if (item.currentProgress >= item.totalItems) {
@@ -1570,24 +1692,14 @@
                             }
                         } else {
                             if (item.status === 'memorized') item.status = 'active';
-                            item.currentProgress = Math.max(0, item.currentProgress - dailyAmt);
+                            item.currentProgress = Math.max(0, item.currentProgress - (status['amt_' + taskKey] ?? dailyAmt));
                         }
                     } else if (taskObj.kind === 'prev_review') {
-                        const take = taskObj.takeAmount || dailyAmt;
-                        const cur = item.reviewCursor || 0;
-                        if (status[taskKey]) {
-                            if (cur + take >= item.totalItems) {
-                                item.reviewCursor = 0;
-                                mutun.reviewItemIndex = ((mutun.reviewItemIndex || 0) + 1);
-                            } else {
-                                item.reviewCursor = cur + take;
-                            }
-                        } else {
-                            item.reviewCursor = Math.max(0, cur - take);
-                        }
+                        applyReviewToggle(mutun, tasks, taskObj, status, targetDate, 'totalItems');
                     }
                 }
             }
+            if (!tasks.some(t => status[t.taskKey])) delete mutun.dayTasks[targetDate];
             saveState();
             renderCurrentView();
         }
@@ -1599,11 +1711,13 @@
             return poetry.dailyStatus[dateStr];
         }
 
-        function getPoetryDailyTasksList() {
+        function getPoetryDailyTasksList(dateStr = getActiveTargetDateStr()) {
             const poetry = appState.sections.poetry;
             const cfg = poetry.config || { dailyNew: 3, rabtMode: 'from_start', rabtLastCount: 15, dailyReview: 30 };
             const items = poetry.items || [];
             const tasks = [];
+            const frozenTasks = getFrozenDayTasks(poetry, dateStr, 'versesText');
+            if (frozenTasks) return frozenTasks;
 
             const activeQueue = items.filter(i => i.status === 'active' || i.status === 'queued');
             const mainItem = activeQueue.find(i => i.status === 'active' && !i.parallel) || activeQueue.find(i => !i.parallel);
@@ -1621,6 +1735,7 @@
                     taskKey: `hifz_${item.id}`,
                     itemId: item.id,
                     kind: 'new_hifz',
+                    sliceStart: start, sliceEnd: end,
                     isPoetry: true,
                     label: `حفظ جديد: ${item.title} (${unit} ${toArabicDigits(start)}–${toArabicDigits(end)})`,
                     subLabel: `${item.poet ? item.poet + ' • ' : ''}التقدم: ${toArabicDigits(item.currentProgress)} من ${toArabicDigits(item.totalVerses)} ${unit}`,
@@ -1638,6 +1753,7 @@
                         taskKey: `rabt_${item.id}`,
                         itemId: item.id,
                         kind: 'new_rabt',
+                        sliceStart: rabtStart, sliceEnd: rabtEnd,
                         isPoetry: true,
                         label: `ربط (${item.title}): ${rabtDesc}`,
                         subLabel: '',
@@ -1648,26 +1764,26 @@
 
             const memorizedItems = items.filter(i => i.status === 'memorized');
             if (memorizedItems.length > 0 && (cfg.dailyReview || 0) > 0) {
-                let remainingQuota = Number(cfg.dailyReview) || 30;
-                const cursorIdx = (poetry.reviewItemIndex || 0) % memorizedItems.length;
-                for (let step = 0; step < memorizedItems.length && remainingQuota > 0; step++) {
-                    const pItem = memorizedItems[(cursorIdx + step) % memorizedItems.length];
+                for (const planned of getReviewPlanForDate(poetry, memorizedItems, Number(cfg.dailyReview) || 30, 'totalVerses', dateStr)) {
+                    const pItem = items.find(i => i.id === planned.id);
+                    if (!pItem) continue;
                     const unit = pItem.unit || 'بيت';
-                    const revStart = (pItem.reviewCursor || 0) + 1;
-                    const take = Math.min(remainingQuota, pItem.totalVerses - (pItem.reviewCursor || 0));
+                    const revStart = planned.start;
+                    const take = planned.take;
                     const revEnd = revStart + take - 1;
                     const revLines = extractSliceFromLines(pItem.versesText, revStart, revEnd);
                     tasks.push({
                         taskKey: `rev_${pItem.id}`,
                         itemId: pItem.id,
                         kind: 'prev_review',
+                        sliceStart: revStart, sliceEnd: revEnd,
                         takeAmount: take,
+                        revStart,
                         isPoetry: true,
                         label: `مراجعة قصيدة محفوظة: ${pItem.title} (${unit} ${toArabicDigits(revStart)}–${toArabicDigits(revEnd)})`,
                         subLabel: `${pItem.poet ? pItem.poet + ' • ' : ''}من المحفوظ السابق (${toArabicDigits(pItem.totalVerses)} ${unit})`,
                         contentLines: revLines
                     });
-                    remainingQuota -= take;
                 }
             }
             return tasks;
@@ -1677,8 +1793,9 @@
             const poetry = appState.sections.poetry;
             const cfg = poetry.config || { dailyNew: 3 };
             const status = getPoetryStatusForDate(targetDate);
-            const tasks = getPoetryDailyTasksList();
+            const tasks = getPoetryDailyTasksList(targetDate);
             const taskObj = tasks.find(t => t.taskKey === taskKey);
+            freezeDayTasks(poetry, tasks, targetDate);
             status[taskKey] = !status[taskKey];
 
             if (taskObj) {
@@ -1687,6 +1804,7 @@
                     const dailyAmt = Number(cfg.dailyNew || 3);
                     if (taskObj.kind === 'new_hifz') {
                         if (status[taskKey]) {
+                            status['amt_' + taskKey] = Math.min(dailyAmt, Math.max(0, item.totalVerses - item.currentProgress));
                             item.currentProgress = Math.min(item.totalVerses, item.currentProgress + dailyAmt);
                             poetry.logs.push({ date: targetDate, poemTitle: item.title, note: `حفظ ${toArabicDigits(dailyAmt)} ${item.unit}` });
                             if (item.currentProgress >= item.totalVerses) {
@@ -1698,24 +1816,14 @@
                             }
                         } else {
                             if (item.status === 'memorized') item.status = 'active';
-                            item.currentProgress = Math.max(0, item.currentProgress - dailyAmt);
+                            item.currentProgress = Math.max(0, item.currentProgress - (status['amt_' + taskKey] ?? dailyAmt));
                         }
                     } else if (taskObj.kind === 'prev_review') {
-                        const take = taskObj.takeAmount || dailyAmt;
-                        const cur = item.reviewCursor || 0;
-                        if (status[taskKey]) {
-                            if (cur + take >= item.totalVerses) {
-                                item.reviewCursor = 0;
-                                poetry.reviewItemIndex = ((poetry.reviewItemIndex || 0) + 1);
-                            } else {
-                                item.reviewCursor = cur + take;
-                            }
-                        } else {
-                            item.reviewCursor = Math.max(0, cur - take);
-                        }
+                        applyReviewToggle(poetry, tasks, taskObj, status, targetDate, 'totalVerses');
                     }
                 }
             }
+            if (!tasks.some(t => status[t.taskKey])) delete poetry.dayTasks[targetDate];
             saveState();
             renderCurrentView();
         }
@@ -1744,23 +1852,6 @@
                     verses: getQuranVersesRange(baseProg, effectiveDaily, q.totalJuz),
                     isImplicit: false
                 };
-            }
-
-            const diffFromToday = getCalendarDaysDiff(dateStr, today);
-            if (diffFromToday > 0 && q.currentJuzProgress > 0) {
-                const todayCompletedToday = q.logs.some(l => l.date === today);
-                const baseCurrent = todayCompletedToday
-                    ? Math.max(0, Number((q.currentJuzProgress - effectiveDaily).toFixed(2)))
-                    : q.currentJuzProgress;
-                const impliedStart = Number((baseCurrent - diffFromToday * effectiveDaily).toFixed(2));
-                if (impliedStart >= 0) {
-                    return {
-                        done: true,
-                        range: formatJuzRange(impliedStart, effectiveDaily, q.totalJuz),
-                        verses: getQuranVersesRange(impliedStart, effectiveDaily, q.totalJuz),
-                        isImplicit: true
-                    };
-                }
             }
 
             const todayLog = q.logs.find(l => l.date === today);
@@ -1833,17 +1924,15 @@
             const sunnah = appState.sections.sunnah;
             const sStatus = getSunnahStatusForDate(dateStr);
             const currentSunnahDay = sunnah.planDays[sStatus.dayIdx] || sunnah.planDays[0];
-            const sunnahTasksList = getSunnahDaySubtasks(currentSunnahDay, sStatus);
+            const sunnahTasksList = getSunnahTasksForDate(dateStr);
 
             const mStatus = getMutunStatusForDate(dateStr);
-            const mutunTasks = getMutunDailyTasksList();
+            const mutunTasks = getMutunTasksForDate(dateStr);
 
             const pStatus = getPoetryStatusForDate(dateStr);
-            const poetryTasks = getPoetryDailyTasksList();
+            const poetryTasks = getPoetryTasksForDate(dateStr);
 
-            const dayOtherItems = appState.sections.other.items.filter(item =>
-                Array.isArray(item.days) && item.days.includes(weekday)
-            );
+            const dayOtherItems = getOtherItemsForDate(dateStr);
             const otherDoneIds = appState.sections.other.dailyCompletions[dateStr] || [];
 
             const on = k => isWirdOn(k) ? 1 : 0;
@@ -1868,7 +1957,12 @@
                 const removed = q.logs[existingIdx];
                 const amt = removed.amount || getEffectiveQuranDailyJuz(q);
                 q.logs.splice(existingIdx, 1);
-                q.currentJuzProgress = Math.max(0, Number((q.currentJuzProgress - amt).toFixed(2)));
+                if (removed.khatmah) {
+                    q.khatmahCount = Math.max(0, (q.khatmahCount || 0) - 1);
+                    q.currentJuzProgress = Math.max(0, Number((q.currentJuzProgress + q.totalJuz - amt).toFixed(2)));
+                } else {
+                    q.currentJuzProgress = Math.max(0, Number((q.currentJuzProgress - amt).toFixed(2)));
+                }
                 showToast('تم التراجع عن تسجيل الورد القرآني لهذا اليوم');
             } else {
                 const amt = getEffectiveQuranDailyJuz(q);
@@ -1879,6 +1973,7 @@
                 });
                 const nextProg = Number((q.currentJuzProgress + amt).toFixed(2));
                 if (nextProg >= q.totalJuz) {
+                    q.logs[q.logs.length - 1].khatmah = true;
                     q.khatmahCount = (q.khatmahCount || 0) + 1;
                     q.currentJuzProgress = Number((nextProg - q.totalJuz).toFixed(2));
                     showToast('مبارك! أتممت ختمة كاملة للقرآن الكريم 🎉');
@@ -1969,23 +2064,21 @@
             const sunnah = appState.sections.sunnah;
             const sStatus = getSunnahStatusForDate(targetDate);
             const currentSunnahDay = sunnah.planDays[sStatus.dayIdx] || sunnah.planDays[0];
-            const sunnahTasksList = getSunnahDaySubtasks(currentSunnahDay, sStatus);
+            const sunnahTasksList = getSunnahTasksForDate(targetDate);
             const sunnahDoneCount = sunnahTasksList.filter(t => t.done).length;
 
             // ٣. المتون العلمية
             const mStatus = getMutunStatusForDate(targetDate);
-            const mutunTasks = getMutunDailyTasksList();
+            const mutunTasks = getMutunTasksForDate(targetDate);
             const mutunDoneCount = mutunTasks.filter(t => !!mStatus[t.taskKey]).length;
 
             // ٤. الأشعار والقصائد
             const pStatus = getPoetryStatusForDate(targetDate);
-            const poetryTasks = getPoetryDailyTasksList();
+            const poetryTasks = getPoetryTasksForDate(targetDate);
             const poetryDoneCount = poetryTasks.filter(t => !!pStatus[t.taskKey]).length;
 
             // ٥. أوراد أخرى
-            const dayOtherItems = appState.sections.other.items.filter(item =>
-                Array.isArray(item.days) && item.days.includes(targetWeekday)
-            );
+            const dayOtherItems = getOtherItemsForDate(targetDate);
             const otherDoneIds = appState.sections.other.dailyCompletions[targetDate] || [];
             const otherDoneCount = dayOtherItems.filter(i => otherDoneIds.includes(i.id)).length;
 
@@ -2156,6 +2249,7 @@ ${isWirdOn('sunnah') ? `
                                 <button type="button" onclick="navigateTo('sunnah')" class="btn-press text-[11px] font-bold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-900/30 hover:bg-amber-100 px-2.5 py-1.5 rounded-lg transition-colors shrink-0 whitespace-nowrap">إدارة الورد</button>
                             </div>
                             <div class="space-y-2">
+                                ${sunnahTasksList.length === 0 ? '<p class="text-xs text-slate-400 dark:text-slate-500 py-2 text-center">لا يوجد ورد سنة لهذا اليوم.</p>' : ''}
                                 ${sunnahTasksList.map(task => renderTaskCheckboxRow(task.label, '', task.done, `toggleSunnahSubtask('${task.key}', '${targetDate}')`)).join('')}
                             </div>
                         </div>` : ''}
@@ -2179,7 +2273,7 @@ ${isWirdOn('mutun') ? `
                             </div>
                             ${mutunTasks.length === 0 ? `
                                 <div onclick="navigateTo('mutun')" class="cursor-pointer p-3 rounded-xl bg-sand-50/60 dark:bg-sand-900/40 border border-dashed border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2.5 hover:border-sky-400 transition-colors">
-                                    <span class="text-xs text-slate-500 dark:text-slate-400 leading-snug">لا توجد متون مضافة — اضغط لإضافة متن للحفظ أو المراجعة</span>
+                                    <span class="text-xs text-slate-500 dark:text-slate-400 leading-snug">${appState.sections.mutun.items.length ? 'لا يوجد ورد متون لهذا اليوم.' : 'لا توجد متون مضافة — اضغط لإضافة متن للحفظ أو المراجعة'}</span>
                                     <span class="px-2.5 py-1 rounded-lg bg-sky-50 dark:bg-sky-900/30 text-xs font-bold text-sky-600 dark:text-sky-400 shrink-0 whitespace-nowrap">+ إضافة</span>
                                 </div>
                             ` : `
@@ -2208,7 +2302,7 @@ ${isWirdOn('poetry') ? `
                             </div>
                             ${poetryTasks.length === 0 ? `
                                 <div onclick="navigateTo('poetry')" class="cursor-pointer p-3 rounded-xl bg-sand-50/60 dark:bg-sand-900/40 border border-dashed border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2.5 hover:border-purple-400 transition-colors">
-                                    <span class="text-xs text-slate-500 dark:text-slate-400 leading-snug">لا توجد قصائد مضافة — اضغط لإضافة قصيدة للحفظ أو المراجعة</span>
+                                    <span class="text-xs text-slate-500 dark:text-slate-400 leading-snug">${appState.sections.poetry.items.length ? 'لا يوجد ورد أشعار لهذا اليوم.' : 'لا توجد قصائد مضافة — اضغط لإضافة قصيدة للحفظ أو المراجعة'}</span>
                                     <span class="px-2.5 py-1 rounded-lg bg-purple-50 dark:bg-purple-900/30 text-xs font-bold text-purple-600 dark:text-purple-400 shrink-0 whitespace-nowrap">+ إضافة</span>
                                 </div>
                             ` : `
@@ -2521,7 +2615,7 @@ ${isWirdOn('courses') ? `
             return String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
         }
 
-        const SUNNAH_PLAN_FIELDS = ['activePlanId', 'planName', 'volume', 'totalVolumes', 'currentDayIndex', 'currentDayAssignedDate', 'planDays', 'dailyTasksStatus', 'logs'];
+        const SUNNAH_PLAN_FIELDS = ['activePlanId', 'planName', 'volume', 'totalVolumes', 'currentDayIndex', 'currentDayAssignedDate', 'planDays', 'dailyTasksStatus', 'logs', 'startDate'];
 
         function snapshotActiveSunnahPlan() {
             const sunnah = appState.sections.sunnah;
@@ -2536,6 +2630,7 @@ ${isWirdOn('courses') ? `
             if (!plan) return;
             advanceSunnahDayIfNewCalendarDay();
             sunnah.otherPlans.splice(i, 1, snapshotActiveSunnahPlan());
+            if (!plan.startDate && /^plan_/.test(plan.activePlanId || '')) plan.startDate = getTodayStr();
             SUNNAH_PLAN_FIELDS.forEach(k => sunnah[k] = plan[k]);
             saveState();
             renderCurrentView();
@@ -2715,7 +2810,7 @@ ${isWirdOn('courses') ? `
             if (idx <= sunnah.currentDayIndex) return;
             showConfirmModal('حذف اليوم', 'سيُحذف هذا اليوم من الخطة ويعاد ترقيم ما بعده.', () => {
                 sunnah.planDays.splice(idx, 1);
-                sunnah.planDays.forEach((d, i) => d.dayLabel = `اليوم ${toArabicDigits(i + 1)}`);
+                sunnah.planDays.forEach((d, i) => { if (!d.dayLabel || /^اليوم [٠-٩0-9]+$/.test(d.dayLabel)) d.dayLabel = `اليوم ${toArabicDigits(i + 1)}`; });
                 saveState();
                 renderCurrentView();
             });
@@ -3633,12 +3728,17 @@ ${isWirdOn('courses') ? `
             }
         }
 
+        var cloudPullInFlight = false;
+
         async function pullStateFromCloud(silent = true) {
             const { token } = getCloudConfig();
             let { gistId } = getCloudConfig();
             if (!token) return;
 
             updateCloudSyncBadge('syncing', 'جلب...');
+            cloudPullInFlight = true;
+            clearTimeout(syncDebounceTimer);
+            const localUpdatedAtStart = Number(localStorage.getItem('deemah_gh_updated_at_v1') || 0);
             try {
                 if (!gistId) {
                     gistId = await findExistingDeemahGist(token);
@@ -3656,7 +3756,7 @@ ${isWirdOn('courses') ? `
                 const file = data.files && data.files['deemah-sync-data.json'];
                 if (file && file.content) {
                     const cloudPayload = JSON.parse(file.content);
-                    const localUpdated = Number(localStorage.getItem('deemah_gh_updated_at_v1') || 0);
+                    const localUpdated = localUpdatedAtStart;
                     if (cloudPayload.state && (!localUpdated || cloudPayload.updatedAt > localUpdated)) {
                         const syncedState = { ...cloudPayload.state, activeView: 'dashboard' };
                         localStorage.setItem(STORAGE_KEY, JSON.stringify(syncedState));
@@ -3670,17 +3770,22 @@ ${isWirdOn('courses') ? `
                         updateNavHighlight();
                         renderCurrentView();
                         if (!silent) showToast('تمت مزامنة البيانات من السحابة بنجاح');
+                    } else if (Number(localStorage.getItem('deemah_gh_updated_at_v1') || 0) > (cloudPayload.updatedAt || 0)) {
+                        cloudPullInFlight = false;
+                        pushStateToCloud();
                     }
                 }
                 updateCloudSyncBadge('synced', 'متزامن');
             } catch (e) {
                 updateCloudSyncBadge('offline', 'تعذرت المزامنة');
+            } finally {
+                cloudPullInFlight = false;
             }
         }
 
         function pushStateToCloud() {
             const { token } = getCloudConfig();
-            if (!token) return;
+            if (!token || cloudPullInFlight) return;
             clearTimeout(syncDebounceTimer);
             syncDebounceTimer = setTimeout(() => pushStateToCloudImmediate(), 1200);
         }
@@ -3896,7 +4001,11 @@ ${isWirdOn('courses') ? `
         }
 
         function resetAppData() {
-            showConfirmModal('إعادة ضبط التطبيق', 'سيتم مسح جميع البيانات المحلية المحفوظة وإعادة التطبيق للبداية النظيفة. هل أنت متأكد؟', () => {
+            showConfirmModal('إعادة ضبط التطبيق', 'سيتم مسح جميع البيانات المحفوظة على هذا الجهاز وإيقاف المزامنة عليه، وتبقى النسخة السحابية كما هي. هل أنت متأكد؟', () => {
+                clearTimeout(syncDebounceTimer);
+                localStorage.removeItem(GH_TOKEN_KEY);
+                localStorage.removeItem('deemah_gh_updated_at_v1');
+                updateCloudSyncBadge('offline', 'غير متزامن');
                 localStorage.removeItem(STORAGE_KEY);
                 appState = JSON.parse(JSON.stringify(defaultState));
                 applyTheme();
