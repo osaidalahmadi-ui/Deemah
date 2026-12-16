@@ -897,12 +897,12 @@
                         if (it.status === 'new') it.status = 'active';
                         if (it.status === 'previous') it.status = 'memorized';
                     });
-                    return applySunnahDay73Update(loadedState);
+                    return applyStreak23Update(applySunnahDay73Update(loadedState));
                 }
             } catch (e) {
                 console.error('Error loading state:', e);
             }
-            return applySunnahDay73Update(JSON.parse(JSON.stringify(defaultState)));
+            return applyStreak23Update(applySunnahDay73Update(JSON.parse(JSON.stringify(defaultState))));
         }
 
         // تحديث لمرة واحدة: الجمع بين الصحيحين، المجلد ١ من ٦، ورد ٢٠٢٦-١٢-١٦ هو اليوم ٧٣ وما قبله منجز في موعده
@@ -936,6 +936,33 @@
             s.currentDayIndex = idx;
             s.currentDayAssignedDate = anchor;
             s.day73UpdateApplied = true;
+            return state;
+        }
+
+        // تحديث لمرة واحدة: التزام كامل في القرآن والسنة ٢٣ يوماً قبل ٢٠٢٦-١٢-١٦
+        var STREAK23_FROM = '2026-11-23';
+        var STREAK23_TO = '2026-12-15';
+
+        function applyStreak23Update(state) {
+            if (state.streak23Applied) return state;
+            const q = state.sections.quran;
+            q.logs = [...(q.logs || [])];
+            state.completedFullDays = { ...(state.completedFullDays || {}) };
+            const daily = (Number(q.dailyJuz) || 1) * (q.travelOrSickHalf ? 0.5 : 1);
+            const total = q.totalJuz || 30;
+            const todayLog = q.logs.find(l => l.date === '2026-12-16');
+            const base = (Number(q.currentJuzProgress) || 0) - (todayLog ? (todayLog.amount || daily) : 0);
+            for (let k = 1; k <= 23; k++) {
+                const d = new Date(2026, 11, 16 - k);
+                const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+                if (!q.logs.some(l => l.date === key)) {
+                    const start = (((base - k * daily) % total) + total) % total;
+                    q.logs.push({ date: key, range: formatJuzRange(start, daily, total), amount: daily });
+                }
+                state.completedFullDays[key] = true;
+            }
+            if (!q.startDate || q.startDate > '2026-11-23') q.startDate = '2026-11-23';
+            state.streak23Applied = true;
             return state;
         }
 
@@ -988,6 +1015,12 @@
                     triggerCelebrationEffect();
                 }
             } else {
+                // أيام الالتزام المسجلة سابقاً تُحسب بوردي القرآن والسنة
+                if (wasComplete && dateStr >= STREAK23_FROM && dateStr <= STREAK23_TO) {
+                    const st = getSunnahStatusForDate(dateStr);
+                    const subs = getSunnahDaySubtasks(appState.sections.sunnah.planDays[st.dayIdx], st);
+                    if (getQuranDisplayInfoForDate(dateStr).done && subs.every(t => t.done)) return;
+                }
                 delete appState.completedFullDays[dateStr];
             }
         }
@@ -2027,7 +2060,7 @@
                     <div class="space-y-3.5">
 
                         <!-- ١. الورد القرآني -->
-${isQuranDue(targetDate) ? `
+${isWirdOn('quran') ? `
                         <div class="card-hover bg-white dark:bg-sand-800 rounded-2xl p-4 sm:p-5 border border-slate-200/80 dark:border-slate-700/60 shadow-2xs border-r-4 border-r-emerald-500">
                             <div class="flex items-center justify-between gap-2 mb-3">
                                 <div class="flex items-center gap-2.5 min-w-0">
@@ -2039,14 +2072,14 @@ ${isQuranDue(targetDate) ? `
                                             <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white truncate">${q.title}</h3>
                                             ${calculateSectionStreak('quran') > 0 ? `<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-orange-50 dark:bg-orange-900/30 text-orange-600 dark:text-orange-400 text-[10px] font-bold shrink-0">🔥 ${toArabicDigits(calculateSectionStreak('quran'))}</span>` : ''}
                                         </div>
-                                        <p class="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 whitespace-nowrap">${qDone ? '١ / ١ منجز' : '٠ / ١ متبقي'}${q.travelOrSickHalf ? ' • نصف المقدار' : ''}</p>
+                                        <p class="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 whitespace-nowrap">${!isQuranDue(targetDate) ? '٠ / ٠ مهام' : `${qDone ? '١ / ١ منجز' : '٠ / ١ متبقي'}${q.travelOrSickHalf ? ' • نصف المقدار' : ''}`}</p>
                                     </div>
                                 </div>
                                 <div class="flex items-center gap-1.5 shrink-0">
                                     <button type="button" onclick="navigateTo('quran')" class="btn-press text-[11px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-900/30 hover:bg-emerald-100 px-2.5 py-1.5 rounded-lg transition-colors whitespace-nowrap">إدارة الورد</button>
                                 </div>
                             </div>
-                            ${renderTaskCheckboxRow(`مراجعة ${qRange}`, qVerses, qDone, `completeQuranToday('${targetDate}')`)}
+                            ${isQuranDue(targetDate) ? renderTaskCheckboxRow(`مراجعة ${qRange}`, qVerses, qDone, `completeQuranToday('${targetDate}')`) : `<p class="text-xs text-slate-400 dark:text-slate-500 py-2 text-center">لا يوجد ورد قرآني لهذا اليوم.</p>`}
                         </div>` : ''}
                         <!-- ٢. حفظ السنة (الجمع بين الصحيحين) -->
 ${isWirdOn('sunnah') ? `
