@@ -420,6 +420,61 @@
         </div>
     </div>
 
+    <!-- نافذة تعديل متن أو قصيدة -->
+    <div id="edit-item-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4">
+        <div class="modal-box-anim bg-white dark:bg-sand-800 rounded-2xl max-w-md w-full max-h-[90vh] overflow-y-auto p-6 border border-slate-200 dark:border-slate-700 shadow-xl space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-700/60 pb-2.5">
+                <h3 id="edit-item-title" class="text-base font-bold text-slate-900 dark:text-white"></h3>
+                <button type="button" onclick="closeEditItemModal()" class="text-slate-400 hover:text-slate-700 dark:hover:text-white text-lg leading-none">&times;</button>
+            </div>
+            <form onsubmit="saveEditedItem(event)" class="space-y-3">
+                <div>
+                    <label id="edit-item-name-label" class="block text-xs font-semibold mb-1"></label>
+                    <input type="text" id="edit-item-name" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-sm">
+                </div>
+                <div>
+                    <label id="edit-item-author-label" class="block text-xs font-semibold mb-1"></label>
+                    <input type="text" id="edit-item-author" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold mb-1">الحالة</label>
+                    <select id="edit-item-status" onchange="toggleEditItemFields()" class="custom-select w-full py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-sand-800 text-sm">
+                        <option value="queued">في الانتظار</option>
+                        <option value="active">قيد الحفظ</option>
+                        <option value="memorized">محفوظ</option>
+                    </select>
+                </div>
+                <div id="edit-item-unit-field">
+                    <label class="block text-xs font-semibold mb-1">وحدة القياس</label>
+                    <select id="edit-item-unit" class="custom-select w-full py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-sand-800 text-sm">
+                        <option value="سطر">سطر</option>
+                        <option value="صفحة">صفحة</option>
+                        <option value="فقرة">فقرة</option>
+                    </select>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label id="edit-item-total-label" class="block text-xs font-semibold mb-1"></label>
+                        <input type="number" id="edit-item-total" min="1" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-sm">
+                    </div>
+                    <div id="edit-item-progress-field">
+                        <label class="block text-xs font-semibold mb-1">قدر المحفوظ منه</label>
+                        <input type="number" id="edit-item-progress" min="0" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-sm">
+                    </div>
+                </div>
+                <div>
+                    <label id="edit-item-text-label" class="block text-xs font-semibold mb-1"></label>
+                    <textarea id="edit-item-text" rows="7" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-sm font-serif leading-relaxed"></textarea>
+                    <p class="text-[10.5px] text-slate-500 dark:text-slate-400 mt-1">إن غيّرت النص يُحسب الإجمالي من عدد أسطره تلقائياً.</p>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeEditItemModal()" class="btn-press px-4 py-2 rounded-xl text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700">إلغاء</button>
+                    <button type="submit" class="btn-press px-5 py-2 rounded-xl text-sm font-semibold bg-brand-500 text-white hover:bg-brand-600">حفظ التعديل</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- نافذة تعديل يوم من خطة السنة -->
     <div id="edit-sunnah-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4">
         <div class="modal-box-anim bg-white dark:bg-sand-800 rounded-2xl max-w-md w-full p-6 border border-slate-200 dark:border-slate-700 shadow-xl space-y-4">
@@ -2856,6 +2911,7 @@ ${isWirdOn('courses') ? `
                                         <div class="flex items-center gap-1 shrink-0">
                                             <button type="button" onclick="moveQueueItem('mutun', ${idx}, -1)" title="تقديم" class="btn-press w-7 h-7 rounded-lg bg-sand-50 dark:bg-sand-900/50 border border-slate-200 dark:border-slate-700 text-xs font-bold hover:border-sky-400">▲</button>
                                             <button type="button" onclick="moveQueueItem('mutun', ${idx}, 1)" title="تأخير" class="btn-press w-7 h-7 rounded-lg bg-sand-50 dark:bg-sand-900/50 border border-slate-200 dark:border-slate-700 text-xs font-bold hover:border-sky-400">▼</button>
+                                            <button type="button" onclick="openEditItemModal('mutun', ${idx})" class="btn-press px-2 h-7 rounded-lg text-xs border border-slate-200 dark:border-slate-700 hover:border-brand-400 font-semibold">تعديل</button>
                                             <button type="button" onclick="deleteMutunItem(${idx})" class="btn-press px-2 h-7 rounded-lg text-xs text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-900/20 font-semibold">حذف</button>
                                         </div>
                                     </div>
@@ -3087,6 +3143,7 @@ ${isWirdOn('courses') ? `
                                         <div class="flex items-center gap-1 shrink-0">
                                             <button type="button" onclick="moveQueueItem('poetry', ${idx}, -1)" title="تقديم" class="btn-press w-7 h-7 rounded-lg bg-sand-50 dark:bg-sand-900/50 border border-slate-200 dark:border-slate-700 text-xs font-bold hover:border-purple-400">▲</button>
                                             <button type="button" onclick="moveQueueItem('poetry', ${idx}, 1)" title="تأخير" class="btn-press w-7 h-7 rounded-lg bg-sand-50 dark:bg-sand-900/50 border border-slate-200 dark:border-slate-700 text-xs font-bold hover:border-purple-400">▼</button>
+                                            <button type="button" onclick="openEditItemModal('poetry', ${idx})" class="btn-press px-2 h-7 rounded-lg text-xs border border-slate-200 dark:border-slate-700 hover:border-brand-400 font-semibold">تعديل</button>
                                             <button type="button" onclick="deletePoetryItem(${idx})" class="btn-press px-2 h-7 rounded-lg text-xs text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-900/20 font-semibold">حذف</button>
                                         </div>
                                     </div>
@@ -3146,6 +3203,79 @@ ${isWirdOn('courses') ? `
             saveState();
             renderCurrentView();
             showToast('تمت إضافة القصيدة بنجاح');
+        }
+
+        const EDIT_ITEM_KINDS = {
+            mutun: { heading: 'تعديل المتن', name: 'name', author: 'author', total: 'totalItems', text: 'contentText', nameLabel: 'اسم المتن', authorLabel: 'المؤلف (اختياري)', totalLabel: 'إجمالي العدد', textLabel: 'نص المتن (اختياري)', done: 'تم حفظ تعديل المتن' },
+            poetry: { heading: 'تعديل القصيدة', name: 'title', author: 'poet', total: 'totalVerses', text: 'versesText', nameLabel: 'العنوان', authorLabel: 'الناظم / الشاعر (اختياري)', totalLabel: 'إجمالي الأبيات', textLabel: 'نص القصيدة (اختياري)', done: 'تم حفظ تعديل القصيدة' }
+        };
+        let editingItem = null;
+
+        function openEditItemModal(kind, idx) {
+            const item = appState.sections[kind].items[idx];
+            if (!item) return;
+            const k = EDIT_ITEM_KINDS[kind];
+            editingItem = { kind, id: item.id };
+            const el = id => document.getElementById('edit-item-' + id);
+            el('title').textContent = k.heading;
+            el('name-label').textContent = k.nameLabel;
+            el('author-label').textContent = k.authorLabel;
+            el('total-label').textContent = k.totalLabel;
+            el('text-label').textContent = k.textLabel;
+            el('name').value = item[k.name] || '';
+            el('author').value = item[k.author] || '';
+            el('status').value = item.status;
+            el('unit').value = item.unit || 'سطر';
+            el('unit-field').classList.toggle('hidden', kind !== 'mutun');
+            el('total').value = item[k.total];
+            el('progress').value = item.currentProgress || 0;
+            el('text').value = item[k.text] || '';
+            toggleEditItemFields();
+            const modal = document.getElementById('edit-item-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function toggleEditItemFields() {
+            const memorized = document.getElementById('edit-item-status').value === 'memorized';
+            document.getElementById('edit-item-progress-field').classList.toggle('hidden', memorized);
+        }
+
+        function closeEditItemModal() {
+            editingItem = null;
+            const modal = document.getElementById('edit-item-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function saveEditedItem(e) {
+            e.preventDefault();
+            if (!editingItem) return;
+            const { kind, id } = editingItem;
+            const k = EDIT_ITEM_KINDS[kind];
+            const item = appState.sections[kind].items.find(i => i.id === id);
+            if (!item) return closeEditItemModal();
+            const val = f => document.getElementById('edit-item-' + f).value;
+            const name = val('name').trim();
+            if (!name) return showToast('اكتب الاسم أولاً', 'error');
+
+            let text = val('text').trim();
+            const textChanged = text !== (item[k.text] || '').trim();
+            let total = Math.max(1, parseInt(val('total')) || item[k.total]);
+            if (textChanged && text) {
+                if (kind === 'poetry') text = formatHemistichLinesToPairedVerses(text);
+                total = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean).length;
+            }
+            const status = val('status');
+            Object.assign(item, { [k.name]: name, [k.author]: val('author').trim(), [k.text]: text, [k.total]: total, status });
+            if (kind === 'mutun') item.unit = val('unit');
+            item.currentProgress = status === 'memorized' ? total : Math.min(total, Math.max(0, parseInt(val('progress')) || 0));
+            if ((item.reviewCursor || 0) >= total) item.reviewCursor = 0;
+
+            saveState();
+            closeEditItemModal();
+            renderCurrentView();
+            showToast(k.done);
         }
 
         function deletePoetryItem(idx) {
