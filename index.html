@@ -122,6 +122,7 @@
         }
 
         /* زخارف هندسية إسلامية خفيفة الظهور مطابقة للتصميم المطلوب */
+        html { scrollbar-gutter: stable; }
         .islamic-rosette-bg {
             position: fixed;
             inset: 0;
@@ -952,12 +953,12 @@
                         if (it.status === 'new') it.status = 'active';
                         if (it.status === 'previous') it.status = 'memorized';
                     });
-                    return applyStreakRepair(applyStreak23Update(applySunnahDay73Update(loadedState)));
+                    return applyReviewCursorFix(applyStreakRepair(applyStreak23Update(applySunnahDay73Update(loadedState))));
                 }
             } catch (e) {
                 console.error('Error loading state:', e);
             }
-            return applyStreakRepair(applyStreak23Update(applySunnahDay73Update(JSON.parse(JSON.stringify(defaultState)))));
+            return applyReviewCursorFix(applyStreakRepair(applyStreak23Update(applySunnahDay73Update(JSON.parse(JSON.stringify(defaultState))))));
         }
 
         // تحديث لمرة واحدة: الجمع بين الصحيحين، المجلد ١ من ٦، ورد ٢٠٢٦-١٢-١٦ هو اليوم ٧٣ وما قبله منجز في موعده
@@ -1030,6 +1031,20 @@
                 state.completedFullDays[`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`] = true;
             }
             state.streakRepairApplied = true;
+            return state;
+        }
+
+        // تحديث لمرة واحدة: مواضع مراجعة علقت بعد أول بيت أو أبيات قليلة بسبب خلل سابق
+        function applyReviewCursorFix(state) {
+            if (state.reviewCursorFixApplied) return state;
+            ['mutun', 'poetry'].forEach(k => {
+                const sec = state.sections[k];
+                if (Number(sec.config?.dailyReview ?? 20) < 5) return;
+                (sec.items || []).forEach(i => {
+                    if (i.status === 'memorized' && i.reviewCursor > 0 && i.reviewCursor < 5) i.reviewCursor = 0;
+                });
+            });
+            state.reviewCursorFixApplied = true;
             return state;
         }
 
@@ -1529,6 +1544,8 @@
                 const item = memorizedItems[(first + step) % memorizedItems.length];
                 const cursor = (item.reviewCursor || 0) < item[totalKey] ? (item.reviewCursor || 0) : 0;
                 const take = Math.min(remaining, item[totalKey] - cursor);
+                // لا يُبدأ عنصر جديد ببيت أو بضعة أبيات من فضلة حصة اليوم
+                if (plan.length && cursor === 0 && take < Math.min(5, item[totalKey])) break;
                 plan.push({ id: item.id, start: cursor + 1, take });
                 remaining -= take;
             }
@@ -1543,6 +1560,10 @@
                     .map(t => ({ id: t.itemId, start: t.revStart, take: t.takeAmount }));
             }
             const plan = section.reviewDayPlan[dateStr];
+            // تعديل يوم سابق بعده مراجعة منجزة لا يحرك موضع المراجعة الحالي
+            const laterDone = Object.entries(section.dailyStatus || {}).some(([d, st]) =>
+                d > dateStr && Object.keys(st).some(k => k.startsWith('rev_') && st[k]));
+            if (laterDone) return;
             const item = section.items.find(i => i.id === taskObj.itemId);
             const end = taskObj.revStart - 1 + taskObj.takeAmount;
             item.reviewCursor = status[taskObj.taskKey] ? (end >= item[totalKey] ? 0 : end) : taskObj.revStart - 1;
@@ -1558,7 +1579,7 @@
                 break;
             }
             if (next !== null && memorized.length) section.reviewItemIndex = next % memorized.length;
-            if (!plan.some(e => status['rev_' + e.id])) delete section.reviewDayPlan[dateStr];
+            if (dateStr >= getTodayStr() && !plan.some(e => status['rev_' + e.id])) delete section.reviewDayPlan[dateStr];
         }
 
         // مهام اليوم تثبت من أول علامة صح، حتى لا ينتقل الورد إلى المقدار التالي بعد إنجازه
@@ -1699,7 +1720,7 @@
                     }
                 }
             }
-            if (!tasks.some(t => status[t.taskKey])) delete mutun.dayTasks[targetDate];
+            if (targetDate >= getTodayStr() && !tasks.some(t => status[t.taskKey])) delete mutun.dayTasks[targetDate];
             saveState();
             renderCurrentView();
         }
@@ -1823,7 +1844,7 @@
                     }
                 }
             }
-            if (!tasks.some(t => status[t.taskKey])) delete poetry.dayTasks[targetDate];
+            if (targetDate >= getTodayStr() && !tasks.some(t => status[t.taskKey])) delete poetry.dayTasks[targetDate];
             saveState();
             renderCurrentView();
         }
@@ -1838,18 +1859,30 @@
             renderCurrentView();
         }
 
+        function findQuranRangeStart(range, amount, total) {
+            // البدايات الصحيحة أولاً، ثم أنصاف الأجزاء
+            for (const offset of [0, 0.5]) {
+                for (let start = offset; start < total; start += 1) {
+                    if (formatJuzRange(start, amount, total) === range) return start;
+                }
+            }
+            return null;
+        }
+
         function getQuranDisplayInfoForDate(dateStr) {
             const q = appState.sections.quran;
             const today = getTodayStr();
             const explicitLog = q.logs.find(l => l.date === dateStr);
-            const effectiveDaily = explicitLog?.amount || getEffectiveQuranDailyJuz(q);
+            const record = explicitLog || q.dayPlan?.[dateStr];
+            const effectiveDaily = record?.amount || getEffectiveQuranDailyJuz(q);
 
-            if (explicitLog) {
-                const baseProg = Math.max(0, Number((q.currentJuzProgress - effectiveDaily).toFixed(2)));
+            if (record) {
+                const start = findQuranRangeStart(record.range, effectiveDaily, q.totalJuz)
+                    ?? Math.max(0, Number((q.currentJuzProgress - effectiveDaily).toFixed(2)));
                 return {
-                    done: true,
-                    range: explicitLog.range,
-                    verses: getQuranVersesRange(baseProg, effectiveDaily, q.totalJuz),
+                    done: !!explicitLog,
+                    range: record.range,
+                    verses: getQuranVersesRange(start, effectiveDaily, q.totalJuz),
                     isImplicit: false
                 };
             }
@@ -1952,34 +1985,45 @@
             const q = appState.sections.quran;
             const qInfo = getQuranDisplayInfoForDate(targetDate);
             const existingIdx = q.logs.findIndex(l => l.date === targetDate);
+            if (!q.dayPlan) q.dayPlan = {};
 
             if (existingIdx >= 0) {
                 const removed = q.logs[existingIdx];
                 const amt = removed.amount || getEffectiveQuranDailyJuz(q);
+                // يوم سابق بعده أيام منجزة: يُلغى إنجازه وحده دون تحريك موضع الختمة
+                const kept = targetDate < getTodayStr() && q.logs.some(l => l.date > targetDate);
                 q.logs.splice(existingIdx, 1);
-                if (removed.khatmah) {
-                    q.khatmahCount = Math.max(0, (q.khatmahCount || 0) - 1);
-                    q.currentJuzProgress = Math.max(0, Number((q.currentJuzProgress + q.totalJuz - amt).toFixed(2)));
-                } else {
-                    q.currentJuzProgress = Math.max(0, Number((q.currentJuzProgress - amt).toFixed(2)));
+                if (targetDate < getTodayStr()) {
+                    q.dayPlan[targetDate] = { range: removed.range, amount: amt, kept, khatmah: kept && !!removed.khatmah };
+                }
+                if (!kept) {
+                    if (removed.khatmah) {
+                        q.khatmahCount = Math.max(0, (q.khatmahCount || 0) - 1);
+                        q.currentJuzProgress = Math.max(0, Number((q.currentJuzProgress + q.totalJuz - amt).toFixed(2)));
+                    } else {
+                        q.currentJuzProgress = Math.max(0, Number((q.currentJuzProgress - amt).toFixed(2)));
+                    }
                 }
                 showToast('تم التراجع عن تسجيل الورد القرآني لهذا اليوم');
             } else {
-                const amt = getEffectiveQuranDailyJuz(q);
-                q.logs.push({
-                    date: targetDate,
-                    range: qInfo.range,
-                    amount: amt
-                });
-                const nextProg = Number((q.currentJuzProgress + amt).toFixed(2));
-                if (nextProg >= q.totalJuz) {
-                    q.logs[q.logs.length - 1].khatmah = true;
-                    q.khatmahCount = (q.khatmahCount || 0) + 1;
-                    q.currentJuzProgress = Number((nextProg - q.totalJuz).toFixed(2));
-                    showToast('مبارك! أتممت ختمة كاملة للقرآن الكريم 🎉');
-                } else {
-                    q.currentJuzProgress = nextProg;
+                const saved = q.dayPlan[targetDate];
+                delete q.dayPlan[targetDate];
+                const amt = saved?.amount || getEffectiveQuranDailyJuz(q);
+                q.logs.push({ date: targetDate, range: qInfo.range, amount: amt });
+                if (saved?.kept) {
+                    if (saved.khatmah) q.logs[q.logs.length - 1].khatmah = true;
                     showToast(`بارك الله فيك! أتممت ${qInfo.range}`);
+                } else {
+                    const nextProg = Number((q.currentJuzProgress + amt).toFixed(2));
+                    if (nextProg >= q.totalJuz) {
+                        q.logs[q.logs.length - 1].khatmah = true;
+                        q.khatmahCount = (q.khatmahCount || 0) + 1;
+                        q.currentJuzProgress = Number((nextProg - q.totalJuz).toFixed(2));
+                        showToast('مبارك! أتممت ختمة كاملة للقرآن الكريم 🎉');
+                    } else {
+                        q.currentJuzProgress = nextProg;
+                        showToast(`بارك الله فيك! أتممت ${qInfo.range}`);
+                    }
                 }
             }
             saveState();
