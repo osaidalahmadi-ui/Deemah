@@ -825,6 +825,7 @@
             }
         };
 
+        let otherEditId = null;
         let appState = loadState();
 
         function loadState() {
@@ -1474,10 +1475,17 @@
             return filterDueTasks(appState.sections.poetry, getPoetryDailyTasksList(dateStr), getPoetryStatusForDate(dateStr), dateStr);
         }
 
+        // توزيع "س مرة كل ص يوم": تُوزَّع المرات بالتساوي على أيام الدورة (ص يوم)
+        function getOtherCycleOffsets(times, every) {
+            const t = Math.min(Math.max(Number(times) || 1, 1), every);
+            return Array.from({ length: t }, (_, k) => Math.floor(k * every / t));
+        }
+
         function isOtherScheduledOn(item, dateStr, weekday) {
             if (item.everyDays > 1) {
                 const days = Math.round((parseDateStr(dateStr) - parseDateStr(item.startDate)) / 86400000);
-                return days >= 0 && days % item.everyDays === 0;
+                if (days < 0) return false;
+                return getOtherCycleOffsets(item.times, item.everyDays).includes(days % item.everyDays);
             }
             return Array.isArray(item.days) && item.days.includes(weekday);
         }
@@ -1489,6 +1497,41 @@
             return `كل ${toArabicDigits(n)} ${n <= 10 ? 'أيام' : 'يومًا'}`;
         }
 
+        function formatOtherSchedule(item) {
+            if (!(item.everyDays > 1)) return null;
+            const t = Math.min(Math.max(Number(item.times) || 1, 1), item.everyDays);
+            if (t === 1) return formatEveryDays(item.everyDays);
+            const timesTxt = t === 2 ? 'مرتان' : (t <= 10 ? `${toArabicDigits(t)} مرات` : `${toArabicDigits(t)} مرة`);
+            return `${timesTxt} ${formatEveryDays(item.everyDays)}`;
+        }
+
+        function otherPreviewText(times, every, startDate) {
+            every = Number(every); times = Number(times);
+            if (!Number.isInteger(every) || every < 2 || !Number.isInteger(times) || times < 1 || times > every || !startDate) {
+                return 'أدخل أرقامًا صحيحة ليظهر جدول المواعيد.';
+            }
+            const probe = { everyDays: every, times, startDate };
+            const fmt = new Intl.DateTimeFormat('ar-SA-u-ca-gregory', { weekday: 'long', day: 'numeric', month: 'long' });
+            const out = [];
+            const d = parseDateStr(startDate);
+            for (let i = 0; i < every * 3 && out.length < 6; i++) {
+                const ds = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+                if (isOtherScheduledOn(probe, ds, d.getDay())) out.push(toArabicDigits(fmt.format(d)).replace(/الإثنين/g, 'الاثنين'));
+                d.setDate(d.getDate() + 1);
+            }
+            return `أقرب المواعيد: ${out.join('، ')}`;
+        }
+
+        function updateOtherPreview() {
+            const form = document.getElementById('other-form');
+            const box = document.getElementById('other-preview');
+            if (!form || !box) return;
+            const every = Number(form.elements['everyDays'].value);
+            const timesInput = form.elements['times'];
+            if (Number.isInteger(every) && every >= 2) timesInput.max = every;
+            box.textContent = otherPreviewText(timesInput.value, every, form.elements['startDate'].value);
+        }
+
         function setOtherScheduleMode(mode) {
             document.getElementById('other-mode').value = mode;
             document.getElementById('other-weekdays').classList.toggle('hidden', mode !== 'week');
@@ -1498,6 +1541,7 @@
                 ['bg-teal-600', 'text-white'].forEach(c => b.classList.toggle(c, on));
                 ['text-slate-600', 'dark:text-slate-300'].forEach(c => b.classList.toggle(c, !on));
             });
+            if (mode === 'interval') updateOtherPreview();
         }
 
         function setOtherInterval(n) {
@@ -1507,6 +1551,7 @@
                 ['bg-teal-50', 'dark:bg-teal-900/30', 'border-teal-500', 'text-teal-700', 'dark:text-teal-300'].forEach(c => b.classList.toggle(c, on));
                 ['border-slate-200', 'dark:border-slate-700'].forEach(c => b.classList.toggle(c, !on));
             });
+            updateOtherPreview();
         }
 
         function getOtherItemsForDate(dateStr) {
@@ -3473,8 +3518,21 @@ ${isWirdOn('courses') ? `
         // ==========================================
         // ٥. صفحة أوراد أخرى
         // ==========================================
+        function escAttr(v) {
+            return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+        }
+
         function renderOtherView() {
             const other = appState.sections.other;
+            const ed = otherEditId ? other.items.find(i => i.id === otherEditId) : null;
+            if (otherEditId && !ed) otherEditId = null;
+            const isInterval = !!(ed && ed.everyDays > 1);
+            const curEvery = isInterval ? ed.everyDays : 2;
+            const curTimes = isInterval ? Math.min(Math.max(Number(ed.times) || 1, 1), ed.everyDays) : 1;
+            const curStart = isInterval ? ed.startDate : getTodayStr();
+            const checkedDays = ed && !isInterval && Array.isArray(ed.days) ? ed.days : WEEKDAYS.map(d => d.id);
+            const tabOn = 'bg-teal-600 text-white';
+            const tabOff = 'text-slate-600 dark:text-slate-300';
             return `
                 <div class="space-y-5 fade-in">
                     <div>
@@ -3482,53 +3540,60 @@ ${isWirdOn('courses') ? `
                         <p class="text-xs text-slate-500 dark:text-slate-400">الأذكار والسنن والأوراد الأسبوعية المجدولة</p>
                     </div>
 
-                    <form onsubmit="addOtherWirdItem(event)" class="bg-white dark:bg-sand-800 rounded-2xl p-4 sm:p-6 border border-slate-200/80 dark:border-slate-700/60 shadow-2xs space-y-4">
-                        <h3 class="text-base font-bold text-slate-900 dark:text-white border-b border-slate-100 dark:border-slate-700/60 pb-2.5">إضافة ورد جديد</h3>
+                    <form id="other-form" onsubmit="saveOtherWirdItem(event)" class="bg-white dark:bg-sand-800 rounded-2xl p-4 sm:p-6 border ${ed ? 'border-teal-400 dark:border-teal-600' : 'border-slate-200/80 dark:border-slate-700/60'} shadow-2xs space-y-4">
+                        <h3 class="text-base font-bold text-slate-900 dark:text-white border-b border-slate-100 dark:border-slate-700/60 pb-2.5">${ed ? 'تعديل الورد' : 'إضافة ورد جديد'}</h3>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                             <div>
                                 <label class="block text-xs font-semibold mb-1.5">عنوان الورد *</label>
-                                <input type="text" name="title" required placeholder="مثال: أذكار الصباح والمساء، قراءة سورة الكهف..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-sm">
+                                <input type="text" name="title" required value="${escAttr(ed ? ed.title : '')}" placeholder="مثال: أذكار الصباح والمساء، قراءة سورة الكهف..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-sm">
                             </div>
                             <div>
                                 <label class="block text-xs font-semibold mb-1.5">ملاحظة أو مقدار (اختياري)</label>
-                                <input type="text" name="note" placeholder="مثال: بعد صلاة الفجر..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-sm">
+                                <input type="text" name="note" value="${escAttr(ed ? ed.note : '')}" placeholder="مثال: بعد صلاة الفجر..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-sm">
                             </div>
                         </div>
                         <div class="space-y-3">
                             <label class="block text-xs font-semibold">التكرار *</label>
-                            <input type="hidden" id="other-mode" name="mode" value="week">
+                            <input type="hidden" id="other-mode" name="mode" value="${isInterval ? 'interval' : 'week'}">
                             <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-700/60">
-                                <button type="button" data-other-mode="week" onclick="setOtherScheduleMode('week')" class="btn-press py-2 rounded-lg text-xs font-bold bg-teal-600 text-white">أيام من الأسبوع</button>
-                                <button type="button" data-other-mode="interval" onclick="setOtherScheduleMode('interval')" class="btn-press py-2 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300">كل عدة أيام</button>
+                                <button type="button" data-other-mode="week" onclick="setOtherScheduleMode('week')" class="btn-press py-2 rounded-lg text-xs font-bold ${isInterval ? tabOff : tabOn}">أيام من الأسبوع</button>
+                                <button type="button" data-other-mode="interval" onclick="setOtherScheduleMode('interval')" class="btn-press py-2 rounded-lg text-xs font-bold ${isInterval ? tabOn : tabOff}">س مرة كل ص يوم</button>
                             </div>
-                            <div id="other-weekdays" class="flex flex-wrap gap-2">
+                            <div id="other-weekdays" class="${isInterval ? 'hidden ' : ''}flex flex-wrap gap-2">
                                 ${WEEKDAYS.map(d => `
                                     <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:border-teal-400">
-                                        <input type="checkbox" name="days" value="${d.id}" checked class="accent-teal-600 rounded">
+                                        <input type="checkbox" name="days" value="${d.id}" ${checkedDays.includes(d.id) ? 'checked' : ''} class="accent-teal-600 rounded">
                                         <span>${d.name}</span>
                                     </label>
                                 `).join('')}
                             </div>
-                            <div id="other-interval" class="hidden space-y-3">
+                            <div id="other-interval" class="${isInterval ? '' : 'hidden '}space-y-3">
                                 <div class="flex flex-wrap gap-2">
                                     ${[2, 3, 4, 5, 7, 10, 14, 30].map(n => `
-                                        <button type="button" data-every="${n}" onclick="setOtherInterval(${n})" class="btn-press px-3 py-1.5 rounded-xl border text-xs font-semibold ${n === 2 ? 'bg-teal-50 dark:bg-teal-900/30 border-teal-500 text-teal-700 dark:text-teal-300' : 'border-slate-200 dark:border-slate-700'}">${formatEveryDays(n)}</button>
+                                        <button type="button" data-every="${n}" onclick="setOtherInterval(${n})" class="btn-press px-3 py-1.5 rounded-xl border text-xs font-semibold ${n === curEvery ? 'bg-teal-50 dark:bg-teal-900/30 border-teal-500 text-teal-700 dark:text-teal-300' : 'border-slate-200 dark:border-slate-700'}">${formatEveryDays(n)}</button>
                                     `).join('')}
                                 </div>
-                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                                     <div>
-                                        <label class="block text-xs font-semibold mb-1.5">أو اكتب العدد: مرة كل (يوم)</label>
-                                        <input type="number" name="everyDays" value="2" min="2" max="365" inputmode="numeric" oninput="setOtherInterval(this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-sm">
+                                        <label class="block text-xs font-semibold mb-1.5">عدد المرات (س)</label>
+                                        <input type="number" name="times" value="${curTimes}" min="1" max="${curEvery}" inputmode="numeric" oninput="updateOtherPreview()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-sm">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold mb-1.5">كل كم يوم (ص)</label>
+                                        <input type="number" name="everyDays" value="${curEvery}" min="2" max="365" inputmode="numeric" oninput="setOtherInterval(this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-sm">
                                     </div>
                                     <div>
                                         <label class="block text-xs font-semibold mb-1.5">أول موعد له</label>
-                                        <input type="date" name="startDate" value="${getTodayStr()}" min="${getTodayStr()}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-sm">
+                                        <input type="date" name="startDate" value="${curStart}" ${ed ? '' : `min="${getTodayStr()}"`} oninput="updateOtherPreview()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-sm">
                                     </div>
                                 </div>
+                                <p class="text-[11px] text-slate-400 leading-relaxed">تُوزَّع المرات بالتساوي على أيام كل دورة، مثال: ٣ مرات كل ٧ أيام تقع في اليوم الأول والثالث والخامس من الدورة.</p>
+                                <p id="other-preview" class="text-[11px] font-semibold text-teal-700 dark:text-teal-300 leading-relaxed">${isInterval ? otherPreviewText(curTimes, curEvery, curStart) : ''}</p>
                             </div>
                         </div>
-                        <div class="flex justify-end">
-                            <button type="submit" class="btn-press px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold">+ إضافة الورد</button>
+                        <div class="flex justify-end gap-2">
+                            ${ed ? `<button type="button" onclick="cancelEditOtherWird()" class="btn-press px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 text-sm font-semibold">إلغاء</button>` : ''}
+                            <button type="submit" class="btn-press px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold">${ed ? 'حفظ التعديلات' : '+ إضافة الورد'}</button>
                         </div>
                     </form>
 
@@ -3538,15 +3603,18 @@ ${isWirdOn('courses') ? `
                                 لا توجد أوراد إضافية بعد.
                             </div>
                         ` : other.items.map((item, idx) => `
-                            <div class="bg-white dark:bg-sand-800 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-700/60 flex items-center justify-between gap-3">
-                                <div>
+                            <div class="bg-white dark:bg-sand-800 rounded-2xl p-4 border ${item.id === otherEditId ? 'border-teal-400 dark:border-teal-600' : 'border-slate-200/80 dark:border-slate-700/60'} flex items-center justify-between gap-3">
+                                <div class="min-w-0">
                                     <h4 class="text-sm font-bold text-slate-900 dark:text-white">${toArabicDigits(item.title)}</h4>
                                     ${item.note ? `<p class="text-xs text-slate-500 mt-0.5">${toArabicDigits(item.note)}</p>` : ''}
                                     <div class="flex flex-wrap gap-1 mt-2">
-                                        ${(item.everyDays > 1 ? [formatEveryDays(item.everyDays)] : WEEKDAYS.filter(w => item.days.includes(w.id)).map(w => w.short)).map(t => `<span class="px-2 py-0.5 rounded-md bg-teal-50 dark:bg-teal-900/30 text-teal-700 dark:text-teal-300 text-[10px] font-bold">${t}</span>`).join('')}
+                                        ${(item.everyDays > 1 ? [formatOtherSchedule(item)] : WEEKDAYS.filter(w => (item.days || []).includes(w.id)).map(w => w.short)).map(t => `<span class="px-2 py-0.5 rounded-md bg-teal-50 dark:bg-teal-900/30 text-teal-700 dark:text-teal-300 text-[10px] font-bold">${t}</span>`).join('')}
                                     </div>
                                 </div>
-                                <button type="button" onclick="deleteOtherWirdItem(${idx})" class="text-xs text-rose-500 hover:text-rose-700 font-semibold px-2.5 py-1 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-900/20 shrink-0">حذف</button>
+                                <div class="flex items-center gap-1 shrink-0">
+                                    <button type="button" onclick="startEditOtherWird(${idx})" class="text-xs text-teal-600 hover:text-teal-800 dark:text-teal-400 font-semibold px-2.5 py-1 rounded-lg hover:bg-teal-50 dark:hover:bg-teal-900/20">تعديل</button>
+                                    <button type="button" onclick="deleteOtherWirdItem(${idx})" class="text-xs text-rose-500 hover:text-rose-700 font-semibold px-2.5 py-1 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-900/20">حذف</button>
+                                </div>
                             </div>
                         `).join('')}
                     </div>
@@ -3554,12 +3622,31 @@ ${isWirdOn('courses') ? `
             `;
         }
 
-        function addOtherWirdItem(e) {
+        function startEditOtherWird(idx) {
+            const item = appState.sections.other.items[idx];
+            if (!item) return;
+            otherEditId = item.id;
+            renderCurrentView();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function cancelEditOtherWird() {
+            otherEditId = null;
+            renderCurrentView();
+        }
+
+        function saveOtherWirdItem(e) {
             e.preventDefault();
             const fd = new FormData(e.target);
             const interval = fd.get('mode') === 'interval';
             const days = interval ? [] : fd.getAll('days').map(Number);
             const everyDays = Number(fd.get('everyDays'));
+            const times = Number(fd.get('times'));
+            const title = (fd.get('title') || '').trim();
+            if (!title) {
+                showToast('يرجى كتابة عنوان الورد', 'error');
+                return;
+            }
             if (!interval && days.length === 0) {
                 showToast('يرجى اختيار يوم واحد على الأقل', 'error');
                 return;
@@ -3568,20 +3655,44 @@ ${isWirdOn('courses') ? `
                 showToast('اكتب عدد أيام صحيحًا، من ٢ فأكثر', 'error');
                 return;
             }
-            appState.sections.other.items.push({
-                id: 'o_' + Date.now(),
-                title: fd.get('title').trim(),
+            if (interval && (!Number.isInteger(times) || times < 1 || times > everyDays)) {
+                showToast('عدد المرات يجب أن يكون من ١ إلى عدد الأيام', 'error');
+                return;
+            }
+            const data = {
+                title,
                 note: (fd.get('note') || '').trim(),
-                days,
-                ...(interval ? { everyDays, startDate: fd.get('startDate') || getTodayStr() } : {})
-            });
+                days
+            };
+            const items = appState.sections.other.items;
+            const existing = otherEditId ? items.find(i => i.id === otherEditId) : null;
+            if (existing) {
+                Object.assign(existing, data);
+                if (interval) {
+                    existing.everyDays = everyDays;
+                    existing.times = times;
+                    existing.startDate = fd.get('startDate') || getTodayStr();
+                } else {
+                    delete existing.everyDays;
+                    delete existing.times;
+                    delete existing.startDate;
+                }
+                otherEditId = null;
+            } else {
+                items.push({
+                    id: 'o_' + Date.now(),
+                    ...data,
+                    ...(interval ? { everyDays, times, startDate: fd.get('startDate') || getTodayStr() } : {})
+                });
+            }
             saveState();
             renderCurrentView();
-            showToast('تمت إضافة الورد بنجاح');
+            showToast(existing ? 'تم حفظ التعديلات' : 'تمت إضافة الورد بنجاح');
         }
 
         function deleteOtherWirdItem(idx) {
-            appState.sections.other.items.splice(idx, 1);
+            const removed = appState.sections.other.items.splice(idx, 1)[0];
+            if (removed && removed.id === otherEditId) otherEditId = null;
             saveState();
             renderCurrentView();
             showToast('تم حذف الورد');
@@ -4216,6 +4327,7 @@ ${isWirdOn('courses') ? `
         }
 
         function navigateTo(view) {
+            if (view !== 'other') otherEditId = null;
             appState.activeView = view;
             updateNavHighlight();
             renderCurrentView();
