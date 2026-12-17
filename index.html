@@ -1926,6 +1926,15 @@
                 document.querySelectorAll(`[data-nav="${key}"], button[onclick^="navigateTo('${key}'); toggleMobileWirdsSheet"]`)
                     .forEach(el => el.style.display = isWirdOn(key) ? '' : 'none');
             });
+            // البطاقات كلها بنصف السطر، ولا تمتد الأخيرة إلا إذا كان العدد فردياً
+            const cards = [...document.querySelectorAll('#mobile-wirds-grid > button')];
+            const visible = cards.filter(el => el.style.display !== 'none');
+            cards.forEach(el => {
+                const wide = visible.length % 2 && el === visible[visible.length - 1];
+                el.style.gridColumn = wide ? '1 / -1' : 'auto';
+                const arrow = el.querySelector(':scope > svg');
+                if (arrow) arrow.style.display = wide ? '' : 'none';
+            });
         }
 
         function getQuranStartDate() {
