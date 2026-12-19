@@ -50,7 +50,7 @@
         html, body { max-width: 100%; margin: 0; padding: 0; }
         html { overflow-x: hidden; }
         #mobile-wirds-sheet { touch-action: none; overscroll-behavior: contain; }
-        html.sheet-open, html.sheet-open body { overflow: hidden !important; }
+        html.sheet-open { overflow: hidden !important; }
         /* ملاحظة: لا نضع overflow على body حتى يعمل التثبيت (sticky) للشريط العلوي */
 
         select.custom-select {
@@ -88,14 +88,17 @@
             transition: transform 0.14s ease, border-color 0.14s ease;
         }
         .card-hover:hover {
-            transform: translateY(-1px);
             border-color: rgba(81, 127, 111, 0.35);
+        }
+        @media (hover: hover) and (pointer: fine) {
+            .card-hover:hover { transform: translateY(-1px); }
         }
 
         .task-row {
             transition: background-color 0.12s ease, border-color 0.12s ease;
         }
-        .task-row:active { transform: scale(0.99); }
+        .task-row > [role="checkbox"] { transition: transform 0.1s ease; }
+        .task-row > [role="checkbox"]:active { transform: scale(0.99); }
 
         .btn-press { transition: transform 0.1s ease, background-color 0.14s ease; }
         .btn-press:active { transform: scale(0.97); }
@@ -824,6 +827,7 @@
                 courses: {
                     title: 'منجز المقررات اليومي',
                     filterType: 'all',
+                    periodFilter: 'all',
                     entries: []
                 }
             }
@@ -2122,7 +2126,7 @@
                     const { sadr, ajuz } = splitHemistichs(line);
                     if (ajuz) {
                         return `
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1 sm:gap-6 py-1 border-b last:border-b-0 border-slate-200/50 dark:border-slate-700/40 font-serif text-xs sm:text-[13.5px] ${isDone ? 'text-slate-400 dark:text-slate-500' : 'text-slate-800 dark:text-slate-100'}">
+                            <div data-verse-row class="grid grid-cols-1 sm:grid-cols-2 gap-1 sm:gap-6 py-1 border-b last:border-b-0 border-slate-200/50 dark:border-slate-700/40 font-serif text-xs sm:text-[13.5px] ${isDone ? 'text-slate-400 dark:text-slate-500' : 'text-slate-800 dark:text-slate-100'}">
                                 <p class="text-right">${toArabicDigits(sadr)}</p>
                                 <p class="text-left sm:text-left">${toArabicDigits(ajuz)}</p>
                             </div>
@@ -2130,8 +2134,8 @@
                     }
                 }
                 return `
-                    <p class="text-xs sm:text-[13px] font-serif leading-relaxed ${isDone ? 'text-slate-400 dark:text-slate-500' : 'text-slate-700 dark:text-slate-200'}">
-                        <span class="text-[10px] font-sans text-slate-400 ml-1">${toArabicDigits(i + 1)}.</span>${toArabicDigits(line)}
+                    <p data-verse-row class="text-xs sm:text-[13px] font-serif leading-relaxed ${isDone ? 'text-slate-400 dark:text-slate-500' : 'text-slate-700 dark:text-slate-200'}">
+                        <span class="select-none text-[10px] font-sans text-slate-400 ml-1">${toArabicDigits(i + 1)}.</span>${toArabicDigits(line)}
                     </p>
                 `;
             }).join('') : '';
@@ -2477,7 +2481,7 @@ ${isWirdOn('courses') ? `
                                     </div>
                                     <div class="min-w-0">
                                         <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white truncate">منجز المقررات اليومي</h3>
-                                        <p class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 whitespace-nowrap">${toArabicDigits(dayCourses.length)} منجزات مسجلة في هذا اليوم</p>
+                                        <p class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 whitespace-nowrap">${toArabicDigits(dayCourses.length)} منجزات مسجلة في هذا اليوم${dayCourses.length && courseTotalsText(dayCourses) ? ' · ' + courseTotalsText(dayCourses) : ''}</p>
                                     </div>
                                 </div>
                                 <button type="button" onclick="navigateTo('courses')" class="btn-press text-[11px] font-bold text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-900/30 hover:bg-indigo-100 px-2.5 py-1.5 rounded-lg transition-colors shrink-0 whitespace-nowrap">إدارة الورد</button>
@@ -2490,7 +2494,7 @@ ${isWirdOn('courses') ? `
                             ` : `
                                 <div class="space-y-2">
                                     ${dayCourses.map(entry => {
-                                        const badgeColor = entry.type === 'مقروءة' ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300' : (entry.type === 'مشاهدة' ? 'bg-sky-50 text-sky-700 dark:bg-sky-900/30 dark:text-sky-300' : 'bg-amber-50 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300');
+                                        const badgeColor = courseBadgeClass(entry.type);
                                         return `
                                             <div class="p-3 rounded-xl bg-sand-50/70 dark:bg-sand-900/40 border border-slate-200/70 dark:border-slate-700/50 flex items-center justify-between gap-2">
                                                 <div class="min-w-0 flex-1">
@@ -3690,6 +3694,211 @@ ${isWirdOn('courses') ? `
         // ==========================================
         // ٦. صفحة منجز المقررات اليومي
         // ==========================================
+
+        // ==========================================
+        // مساعدات منجز المقررات: الأنواع والمقادير والمجاميع
+        // ==========================================
+        const COURSE_TYPES = ['مقروءة', 'مشاهدة', 'مراجعة', 'محفوظة'];
+        const COURSE_UNITS = ['دقيقة', 'ساعة', 'صفحة', 'درس', 'حديث', 'بيت'];
+        const COURSE_UNIT_PATTERNS = {
+            'دقيقة': 'دقيقة|دقائق|دقيقه|د',
+            'ساعة': 'ساعة|ساعات|ساعه',
+            'صفحة': 'صفحة|صفحات|صفحه|ص',
+            'درس': 'درس|دروس',
+            'حديث': 'حديث|أحاديث|احاديث',
+            'بيت': 'بيت|أبيات|ابيات'
+        };
+
+        function courseBadgeClass(type) {
+            if (type === 'مقروءة') return 'bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300';
+            if (type === 'مشاهدة') return 'bg-sky-50 text-sky-700 dark:bg-sky-900/30 dark:text-sky-300';
+            if (type === 'محفوظة') return 'bg-purple-50 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300';
+            return 'bg-amber-50 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300';
+        }
+
+        function courseOptionsHtml() {
+            return `
+                <option value="مقروءة">مقروءة</option>
+                <option value="مشاهدة">مشاهدة (درس / محاضرة)</option>
+                <option value="مراجعة">مراجعة (مذاكرة / تلخيص)</option>
+                <option value="محفوظة">محفوظة (حفظ)</option>`;
+        }
+
+        function courseUnitOptionsHtml() {
+            return COURSE_UNITS.map(u => `<option value="${u}">${u}</option>`).join('');
+        }
+
+        function normalizeCourseDigits(str) {
+            return String(str || '')
+                .replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
+                .replace(/[۰-۹]/g, d => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))
+                .replace(/٫/g, '.');
+        }
+
+        // يقرأ المقدار والوحدة والسرعة من نص التفاصيل القديم مثل: «١٢٠ دقيقة | ×٢»
+        // ويُرجع ما تبقى من النص كملاحظة.
+        function parseCourseDetails(details) {
+            let text = normalizeCourseDigits(details);
+            const out = { amount: null, unit: '', speed: 1, note: '' };
+            if (!text.trim()) return out;
+
+            const speedRe = /(?:[×xX]\s*(\d+(?:\.\d+)?)|(\d+(?:\.\d+)?)\s*[×xX])/;
+            const sm = text.match(speedRe);
+            if (sm) {
+                out.speed = Number(sm[1] || sm[2]) || 1;
+                text = text.replace(sm[0], ' ');
+            }
+
+            const rangeRe = /(?:من\s*)?(?:صفحة|صفحه|ص)\s*(\d+)\s*(?:إلى|الى|حتى|-|–|—)\s*(\d+)/;
+            const rm = text.match(rangeRe);
+            if (rm && Number(rm[2]) >= Number(rm[1])) {
+                out.amount = Number(rm[2]) - Number(rm[1]) + 1;
+                out.unit = 'صفحة';
+                text = text.replace(rm[0], ' ');
+            } else {
+                for (const unit of COURSE_UNITS) {
+                    const re = new RegExp('(\\d+(?:\\.\\d+)?)\\s*(?:' + COURSE_UNIT_PATTERNS[unit] + ')(?![\\u0600-\\u06FF])');
+                    const m = text.match(re);
+                    if (m) {
+                        out.amount = Number(m[1]);
+                        out.unit = unit;
+                        text = text.replace(m[0], ' ');
+                        break;
+                    }
+                }
+            }
+            out.note = text.replace(/\s*[|｜]\s*/g, ' | ').replace(/^[\s|]+|[\s|]+$/g, '').replace(/(\s*\|\s*){2,}/g, ' | ').trim();
+            return out;
+        }
+
+        function getCourseMetrics(entry) {
+            let amount = Number(entry.amount);
+            let unit = entry.unit;
+            let speed = Number(entry.speed) || 1;
+            if (!(amount > 0) || !unit) {
+                const parsed = parseCourseDetails(entry.details);
+                if (parsed.amount > 0) { amount = parsed.amount; unit = parsed.unit; }
+                else { amount = 0; unit = ''; }
+                if (!entry.speed) speed = parsed.speed || 1;
+            }
+            const m = { minutes: 0, actualMinutes: 0, units: {} };
+            if (!(amount > 0) || !unit) return m;
+            if (unit === 'ساعة') amount = amount * 60;
+            if (unit === 'دقيقة' || unit === 'ساعة') {
+                m.minutes = amount;
+                m.actualMinutes = amount / (speed > 0 ? speed : 1);
+            } else {
+                m.units[unit] = amount;
+            }
+            return m;
+        }
+
+        function buildCourseDetails(amount, unit, speed, note) {
+            const parts = [];
+            if (amount > 0 && unit) parts.push(`${amount} ${unit === 'ساعة' && amount === 1 ? 'ساعة' : unit}`);
+            if (speed && Number(speed) !== 1 && (unit === 'دقيقة' || unit === 'ساعة')) parts.push(`×${speed}`);
+            if (note) parts.push(note);
+            return parts.join(' | ');
+        }
+
+        function formatCourseMinutes(mins) {
+            const total = Math.round(mins);
+            if (total < 60) return `${toArabicDigits(total)} دقيقة`;
+            const h = Math.floor(total / 60);
+            const r = total % 60;
+            return r ? `${toArabicDigits(h)} ساعة و${toArabicDigits(r)} دقيقة` : `${toArabicDigits(h)} ساعة`;
+        }
+
+        function summarizeCourseEntries(list) {
+            const t = { count: list.length, minutes: 0, actualMinutes: 0, units: {} };
+            list.forEach(e => {
+                const m = getCourseMetrics(e);
+                t.minutes += m.minutes;
+                t.actualMinutes += m.actualMinutes;
+                Object.entries(m.units).forEach(([u, v]) => { t.units[u] = (t.units[u] || 0) + v; });
+            });
+            return t;
+        }
+
+        function courseTotalsText(list, withCount = false) {
+            const t = summarizeCourseEntries(list);
+            const bits = [];
+            if (withCount) bits.push(`${toArabicDigits(t.count)} منجز`);
+            if (t.minutes > 0) bits.push(formatCourseMinutes(t.minutes));
+            const pluralUnit = { 'صفحة': 'صفحة', 'درس': 'درس', 'حديث': 'حديث', 'بيت': 'بيت' };
+            Object.entries(t.units).forEach(([u, v]) => {
+                const val = Number(v.toFixed(2));
+                bits.push(`${toArabicDigits(val)} ${pluralUnit[u] || u}`);
+            });
+            return bits.join(' · ');
+        }
+
+        function courseDateInPeriod(dateStr, period) {
+            if (period === 'all') return true;
+            const today = getTodayStr();
+            if (period === 'today') return dateStr === today;
+            if (period === 'week') {
+                // الأسبوع يبدأ من السبت
+                const dow = parseDateStr(today).getDay();
+                const back = (dow + 1) % 7;
+                return dateStr >= getDateStrOffset(-back) && dateStr <= today;
+            }
+            if (period === 'month') return dateStr >= getDateStrOffset(-29) && dateStr <= today;
+            return true;
+        }
+
+        function setCoursePeriod(period) {
+            appState.sections.courses.periodFilter = period;
+            renderCurrentView();
+        }
+
+        function renderCoursesSummary(entries, period) {
+            const periods = [
+                { key: 'today', label: 'اليوم' },
+                { key: 'week', label: 'هذا الأسبوع' },
+                { key: 'month', label: 'آخر ٣٠ يومًا' },
+                { key: 'all', label: 'الكل' }
+            ];
+            const inPeriod = entries.filter(e => courseDateInPeriod(e.date, period));
+            const total = summarizeCourseEntries(inPeriod);
+            const tiles = [{ label: 'عدد المنجزات', value: toArabicDigits(total.count) }];
+            if (total.minutes > 0) {
+                tiles.push({ label: 'إجمالي الوقت', value: formatCourseMinutes(total.minutes) });
+                if (Math.round(total.actualMinutes) !== Math.round(total.minutes)) {
+                    tiles.push({ label: 'الوقت الفعلي بعد السرعة', value: formatCourseMinutes(total.actualMinutes) });
+                }
+            }
+            Object.entries(total.units).forEach(([u, v]) => {
+                tiles.push({ label: u === 'صفحة' ? 'الصفحات' : u === 'درس' ? 'الدروس' : u === 'حديث' ? 'الأحاديث' : 'الأبيات', value: toArabicDigits(Number(v.toFixed(2))) });
+            });
+            const byType = COURSE_TYPES.map(type => {
+                const list = inPeriod.filter(e => e.type === type);
+                return list.length ? `<div class="flex items-center justify-between gap-2 text-xs"><span class="px-2 py-0.5 rounded-md text-[10.5px] font-bold ${courseBadgeClass(type)}">${type}</span><span class="text-slate-600 dark:text-slate-300 text-left">${courseTotalsText(list, true)}</span></div>` : '';
+            }).join('');
+
+            return `
+                <div class="bg-white dark:bg-sand-800 rounded-2xl p-4 sm:p-6 border border-slate-200/80 dark:border-slate-700/60 shadow-2xs space-y-3.5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <h3 class="text-base font-bold text-slate-900 dark:text-white">حصيلة المنجزات</h3>
+                        <div class="grid grid-cols-4 gap-1.5 w-full sm:w-auto">
+                            ${periods.map(pd => `
+                                <button type="button" onclick="setCoursePeriod('${pd.key}')" class="btn-press px-1 py-1.5 rounded-xl text-[10.5px] font-bold text-center whitespace-nowrap transition-colors ${period === pd.key ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}">${pd.label}</button>
+                            `).join('')}
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        ${tiles.map(t => `
+                            <div class="p-3 rounded-xl bg-indigo-50 dark:bg-indigo-900/30 border border-indigo-100/0">
+                                <p class="text-[11px] text-slate-500 dark:text-slate-400">${t.label}</p>
+                                <p class="text-sm font-bold text-indigo-700 dark:text-indigo-300 mt-0.5">${t.value}</p>
+                            </div>
+                        `).join('')}
+                    </div>
+                    ${byType ? `<div class="space-y-2 pt-2 border-t border-slate-100 dark:border-slate-700/50">${byType}</div>` : ''}
+                </div>
+            `;
+        }
+
         function renderCoursesView() {
             const courses = appState.sections.courses;
             const entries = courses.entries || [];
@@ -3700,6 +3909,8 @@ ${isWirdOn('courses') ? `
             const countRead = entries.filter(e => e.type === 'مقروءة').length;
             const countWatch = entries.filter(e => e.type === 'مشاهدة').length;
             const countRev = entries.filter(e => e.type === 'مراجعة').length;
+            const countMem = entries.filter(e => e.type === 'محفوظة').length;
+            const period = courses.periodFilter || 'all';
 
             return `
                 <div class="space-y-5 fade-in">
@@ -3708,16 +3919,14 @@ ${isWirdOn('courses') ? `
                         <p class="text-xs text-slate-500 dark:text-slate-400">تدوين ما تمت قراءته أو مشاهدته أو مراجعته من المقررات العلمية</p>
                     </div>
 
+                    ${renderCoursesSummary(entries, period)}
+
                     <form onsubmit="addCourseEntry(event)" class="bg-white dark:bg-sand-800 rounded-2xl p-4 sm:p-6 border border-slate-200/80 dark:border-slate-700/60 shadow-2xs space-y-4">
                         <h3 class="text-base font-bold text-slate-900 dark:text-white border-b border-slate-100 dark:border-slate-700/60 pb-2.5">تدوين منجز جديد</h3>
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                             <div>
                                 <label class="block text-xs font-semibold mb-1.5">نوع المنجز *</label>
-                                <select name="type" class="custom-select w-full py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-sand-800 text-sm font-semibold">
-                                    <option value="مقروءة">مقروءة</option>
-                                    <option value="مشاهدة">مشاهدة (درس / محاضرة)</option>
-                                    <option value="مراجعة">مراجعة (مذاكرة / تلخيص)</option>
-                                </select>
+                                <select name="type" class="custom-select w-full py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-sand-800 text-sm font-semibold">${courseOptionsHtml()}</select>
                             </div>
                             <div>
                                 <label class="block text-xs font-semibold mb-1.5">عنوان الكتاب أو الدرس *</label>
@@ -3727,8 +3936,22 @@ ${isWirdOn('courses') ? `
                                 <label class="block text-xs font-semibold mb-1.5">تاريخ الإنجاز *</label>
                                 <input type="date" name="date" value="${getActiveTargetDateStr()}" max="${getTodayStr()}" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-sm">
                             </div>
+                            <div class="sm:col-span-3 grid grid-cols-3 gap-2.5">
+                                <div>
+                                    <label class="block text-xs font-semibold mb-1.5">المقدار</label>
+                                    <input type="number" name="amount" min="0" step="any" inputmode="decimal" placeholder="١٢٠" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-sm">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold mb-1.5">الوحدة</label>
+                                    <select name="unit" class="custom-select w-full py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-sand-800 text-sm font-semibold">${courseUnitOptionsHtml()}</select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold mb-1.5">السرعة</label>
+                                    <input type="number" name="speed" min="0.25" step="any" inputmode="decimal" value="1" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-sm">
+                                </div>
+                            </div>
                             <div class="sm:col-span-3">
-                                <label class="block text-xs font-semibold mb-1.5">المقدار أو الفوائد (اختياري)</label>
+                                <label class="block text-xs font-semibold mb-1.5">ملاحظات أو فوائد (اختياري)</label>
                                 <input type="text" name="details" placeholder="مثال: من صفحة ٢٠ إلى ٤٥، أو تلخيص أهم المسائل..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-sm">
                             </div>
                         </div>
@@ -3740,14 +3963,15 @@ ${isWirdOn('courses') ? `
                     <div class="bg-white dark:bg-sand-800 rounded-2xl p-4 sm:p-6 border border-slate-200/80 dark:border-slate-700/60 shadow-2xs space-y-4">
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                             <h3 class="text-base font-bold text-slate-900 dark:text-white">سجل المنجزات السابقة</h3>
-                            <div class="grid grid-cols-4 gap-1.5 w-full sm:w-auto">
+                            <div class="grid grid-cols-5 gap-1.5 w-full sm:w-auto">
                                 ${[
                                     { key: 'all', label: `الكل (${toArabicDigits(countAll)})` },
                                     { key: 'مقروءة', label: `مقروءة (${toArabicDigits(countRead)})` },
                                     { key: 'مشاهدة', label: `مشاهدة (${toArabicDigits(countWatch)})` },
-                                    { key: 'مراجعة', label: `مراجعة (${toArabicDigits(countRev)})` }
+                                    { key: 'مراجعة', label: `مراجعة (${toArabicDigits(countRev)})` },
+                                    { key: 'محفوظة', label: `محفوظة (${toArabicDigits(countMem)})` }
                                 ].map(tab => `
-                                    <button type="button" onclick="setCourseFilter('${tab.key}')" class="btn-press px-2 py-1.5 rounded-xl text-[11px] font-bold text-center whitespace-nowrap transition-colors ${filter === tab.key ? 'bg-brand-500 text-white' : 'bg-slate-100 dark:bg-slate-700/60 text-slate-600 dark:text-slate-300 hover:bg-slate-200/70'}">
+                                    <button type="button" onclick="setCourseFilter('${tab.key}')" class="btn-press px-1 py-1.5 rounded-xl text-[10.5px] font-bold text-center whitespace-nowrap transition-colors ${filter === tab.key ? 'bg-brand-500 text-white' : 'bg-slate-100 dark:bg-slate-700/60 text-slate-600 dark:text-slate-300 hover:bg-slate-200/70'}">
                                         ${tab.label}
                                     </button>
                                 `).join('')}
@@ -3760,7 +3984,7 @@ ${isWirdOn('courses') ? `
                             <div class="space-y-2.5 pt-2 border-t border-slate-100 dark:border-slate-700/50">
                                 ${filtered.slice().reverse().map((entry, revIdx) => {
                                     const origIdx = entries.indexOf(entry);
-                                    const badgeColor = entry.type === 'مقروءة' ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300' : (entry.type === 'مشاهدة' ? 'bg-sky-50 text-sky-700 dark:bg-sky-900/30 dark:text-sky-300' : 'bg-amber-50 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300');
+                                    const badgeColor = courseBadgeClass(entry.type);
                                     return `
                                         <div class="p-3.5 rounded-xl bg-sand-50/70 dark:bg-sand-900/40 border border-slate-200/70 dark:border-slate-700/50 flex items-start justify-between gap-3">
                                             <div class="min-w-0 flex-1">
@@ -3793,13 +4017,19 @@ ${isWirdOn('courses') ? `
         function addCourseEntry(e) {
             e.preventDefault();
             const fd = new FormData(e.target);
-            appState.sections.courses.entries.push({
+            const amount = Number(normalizeCourseDigits(fd.get('amount'))) || 0;
+            const unit = fd.get('unit') || '';
+            const speed = Number(normalizeCourseDigits(fd.get('speed'))) || 1;
+            const note = (fd.get('details') || '').trim();
+            const entry = {
                 id: 'c_' + Date.now(),
                 type: fd.get('type'),
                 title: fd.get('title').trim(),
                 date: fd.get('date') || getTodayStr(),
-                details: (fd.get('details') || '').trim()
-            });
+                details: buildCourseDetails(amount, unit, speed, note)
+            };
+            if (amount > 0) { entry.amount = amount; entry.unit = unit; entry.speed = speed; entry.note = note; }
+            appState.sections.courses.entries.push(entry);
             saveState();
             renderCurrentView();
             showToast('تم تدوين منجز المقررات بنجاح');
@@ -3817,16 +4047,20 @@ ${isWirdOn('courses') ? `
                 <form class="bg-white dark:bg-sand-800 rounded-2xl p-5 w-full max-w-md space-y-3.5 shadow-lg">
                     <h3 class="text-base font-bold text-slate-900 dark:text-white border-b border-slate-100 dark:border-slate-700/60 pb-2.5">تعديل المنجز</h3>
                     <label class="block text-xs font-semibold space-y-1.5"><span>نوع المنجز</span>
-                        <select name="type" class="custom-select ${field}">
-                            <option value="مقروءة">مقروءة</option>
-                            <option value="مشاهدة">مشاهدة (درس / محاضرة)</option>
-                            <option value="مراجعة">مراجعة (مذاكرة / تلخيص)</option>
-                        </select></label>
+                        <select name="type" class="custom-select ${field}">${courseOptionsHtml()}</select></label>
                     <label class="block text-xs font-semibold space-y-1.5"><span>عنوان الكتاب أو الدرس</span>
                         <input type="text" name="title" required class="${field}"></label>
                     <label class="block text-xs font-semibold space-y-1.5"><span>تاريخ الإنجاز</span>
                         <input type="date" name="date" required max="${getTodayStr()}" class="${field}"></label>
-                    <label class="block text-xs font-semibold space-y-1.5"><span>المقدار أو الفوائد (اختياري)</span>
+                    <div class="grid grid-cols-3 gap-2.5">
+                        <label class="block text-xs font-semibold space-y-1.5"><span>المقدار</span>
+                            <input type="number" name="amount" min="0" step="any" inputmode="decimal" class="${field}"></label>
+                        <label class="block text-xs font-semibold space-y-1.5"><span>الوحدة</span>
+                            <select name="unit" class="custom-select ${field}">${courseUnitOptionsHtml()}</select></label>
+                        <label class="block text-xs font-semibold space-y-1.5"><span>السرعة</span>
+                            <input type="number" name="speed" min="0.25" step="any" inputmode="decimal" class="${field}"></label>
+                    </div>
+                    <label class="block text-xs font-semibold space-y-1.5"><span>ملاحظات أو فوائد (اختياري)</span>
                         <textarea name="details" rows="3" class="${field}"></textarea></label>
                     <div class="flex justify-end gap-2 pt-1">
                         <button type="button" data-cancel class="btn-press px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-700 text-sm font-semibold">إلغاء</button>
@@ -3834,7 +4068,15 @@ ${isWirdOn('courses') ? `
                     </div>
                 </form>`;
             const form = wrap.querySelector('form');
-            ['type', 'title', 'date', 'details'].forEach(k => form.elements[k].value = entry[k] || '');
+            ['type', 'title', 'date'].forEach(k => form.elements[k].value = entry[k] || '');
+            // السجلات القديمة: نستخرج المقدار والسرعة من نص التفاصيل ونترك الباقي ملاحظة
+            const parsed = entry.amount > 0
+                ? { amount: entry.amount, unit: entry.unit, speed: entry.speed || 1, note: entry.note ?? '' }
+                : parseCourseDetails(entry.details);
+            form.elements.amount.value = parsed.amount > 0 ? parsed.amount : '';
+            form.elements.unit.value = parsed.unit || 'دقيقة';
+            form.elements.speed.value = parsed.amount > 0 ? (parsed.speed || 1) : '';
+            form.elements.details.value = parsed.amount > 0 ? parsed.note : (entry.details || '');
             wrap.querySelector('[data-cancel]').onclick = closeEditCourseModal;
             form.onsubmit = e => {
                 e.preventDefault();
@@ -3844,7 +4086,13 @@ ${isWirdOn('courses') ? `
                 const list = appState.sections.courses.entries;
                 const target = entry.id ? list.find(x => x.id === entry.id) : list[idx];
                 if (!target) { closeEditCourseModal(); return showToast('هذه التدوينة لم تعد موجودة', 'error'); }
-                Object.assign(target, { type: form.elements.type.value, title, date: form.elements.date.value, details: form.elements.details.value.trim() });
+                const amount = Number(normalizeCourseDigits(form.elements.amount.value)) || 0;
+                const unit = form.elements.unit.value;
+                const speed = Number(normalizeCourseDigits(form.elements.speed.value)) || 1;
+                const note = form.elements.details.value.trim();
+                Object.assign(target, { type: form.elements.type.value, title, date: form.elements.date.value, details: buildCourseDetails(amount, unit, speed, note) });
+                if (amount > 0) Object.assign(target, { amount, unit, speed, note });
+                else { delete target.amount; delete target.unit; delete target.speed; delete target.note; }
                 closeEditCourseModal();
                 saveState();
                 renderCurrentView();
@@ -4303,7 +4551,7 @@ ${isWirdOn('courses') ? `
                 const subS = document.getElementById('sheet-sub-sunnah');
                 const subM = document.getElementById('sheet-sub-mutun');
                 const subP = document.getElementById('sheet-sub-poetry');
-                if (subQ) subQ.textContent = formatJuzRange(q.currentJuzProgress, getEffectiveQuranDailyJuz(q), q.totalJuz);
+                if (subQ) subQ.textContent = getQuranDisplayInfoForDate(getActiveTargetDateStr()).range;
                 if (subS) subS.textContent = `${curDay.dayLabel} من ${toArabicDigits(sunnah.planDays.length)}`;
                 if (subM) subM.textContent = `${toArabicDigits((appState.sections.mutun.items || []).length)} متون مجدولة`;
                 if (subP) subP.textContent = `${toArabicDigits((appState.sections.poetry.items || []).length)} قصائد مجدولة`;
@@ -4377,6 +4625,30 @@ ${isWirdOn('courses') ? `
             const btn = document.getElementById('install-app-header-btn');
             if (btn) btn.classList.add('hidden');
         }
+
+        // نسخ الأبيات: كل شطر في سطر واحد دون أسطر فارغة بين الأبيات
+        document.addEventListener('copy', (e) => {
+            const sel = window.getSelection();
+            if (!sel || sel.isCollapsed || sel.rangeCount === 0) return;
+            const anchorEl = sel.anchorNode && (sel.anchorNode.nodeType === 1 ? sel.anchorNode : sel.anchorNode.parentElement);
+            const box = anchorEl && anchorEl.closest ? anchorEl.closest('.task-row') : null;
+            if (!box) return;
+            const rows = Array.from(box.querySelectorAll('[data-verse-row]')).filter(r => sel.containsNode(r, true));
+            if (rows.length === 0) return;
+            const lines = [];
+            rows.forEach(row => {
+                const parts = row.matches('p') ? [row] : Array.from(row.querySelectorAll('p'));
+                parts.forEach(pEl => {
+                    const clone = pEl.cloneNode(true);
+                    clone.querySelectorAll('.select-none').forEach(n => n.remove());
+                    const t = clone.textContent.replace(/\s+/g, ' ').trim();
+                    if (t) lines.push(t);
+                });
+            });
+            if (lines.length === 0) return;
+            e.clipboardData.setData('text/plain', lines.join('\n'));
+            e.preventDefault();
+        });
 
         document.addEventListener('DOMContentLoaded', () => {
             document.querySelectorAll('#sidebar-nav .nav-item').forEach(btn => {
