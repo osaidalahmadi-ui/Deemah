@@ -4626,7 +4626,7 @@ ${isWirdOn('courses') ? `
             if (btn) btn.classList.add('hidden');
         }
 
-        // نسخ الأبيات: كل شطر في سطر واحد دون أسطر فارغة بين الأبيات
+        // نسخ الأبيات: الصدر في سطر والعجز تحته بإزاحة، دون أسطر فارغة بين الأبيات
         document.addEventListener('copy', (e) => {
             const sel = window.getSelection();
             if (!sel || sel.isCollapsed || sel.rangeCount === 0) return;
@@ -4638,11 +4638,12 @@ ${isWirdOn('courses') ? `
             const lines = [];
             rows.forEach(row => {
                 const parts = row.matches('p') ? [row] : Array.from(row.querySelectorAll('p'));
-                parts.forEach(pEl => {
+                parts.forEach((pEl, i) => {
                     const clone = pEl.cloneNode(true);
                     clone.querySelectorAll('.select-none').forEach(n => n.remove());
                     const t = clone.textContent.replace(/\s+/g, ' ').trim();
-                    if (t) lines.push(t);
+                    // العجز في سطر تحت الصدر مع إزاحة، ليظهر البيت كما يُكتب
+                    if (t) lines.push(i > 0 ? '          ' + t : t);
                 });
             });
             if (lines.length === 0) return;
