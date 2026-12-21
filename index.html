@@ -1334,7 +1334,64 @@
             const isHidden = box.classList.contains('hidden');
             box.classList.toggle('hidden', !isHidden);
             btn.textContent = isHidden ? 'إخفاء النص ▴' : 'عرض النص ▾';
+            if (isHidden) applyKashida(box);
         }
+
+        // مدّ الحروف (الكشيدة): يُطوَّل الأقصر من الأشطر بالتطويل حتى تتساوى الأبيات في العرض
+        const KASHIDA = '\u0640';
+        function kashidaSlots(text) {
+            const slots = [];
+            const chars = [...text];
+            for (let i = 0; i < chars.length - 1; i++) {
+                if (!/[ء-يٱ]/.test(chars[i]) || /[اأإآءؤةدذرزو]/.test(chars[i])) continue;
+                let j = i + 1;
+                while (j < chars.length && /[\u064B-\u065F\u0670]/.test(chars[j])) j++;
+                if (j < chars.length && /[ء-يٱ]/.test(chars[j]) && chars[j] !== 'ء' && !(chars[i] === 'ل' && /[اأإآٱ]/.test(chars[j]))) slots.push(j);
+            }
+            return slots;
+        }
+
+        function applyKashida(root) {
+            const hems = [...root.querySelectorAll('[data-hem]')];
+            if (!hems.length) return;
+            const ctx = document.createElement('canvas').getContext('2d');
+            const measure = (el, t) => {
+                const cs = getComputedStyle(el);
+                ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+                return ctx.measureText(t).width;
+            };
+            hems.forEach(el => { if (el.dataset.orig === undefined) el.dataset.orig = el.textContent; el.textContent = el.dataset.orig; });
+            const avail = Math.min(...hems.map(el => el.clientWidth - 2));
+            const widths = hems.map(el => measure(el, el.dataset.orig));
+            const target = Math.min(Math.max(...widths), avail);
+            const tw = measure(hems[0], KASHIDA);
+            if (!(tw > 0) || !(target > 0)) return;
+            hems.forEach((el, k) => {
+                const text = el.dataset.orig;
+                const slots = kashidaSlots(text);
+                const n = Math.floor((target - widths[k]) / tw);
+                if (!slots.length || n <= 0 || widths[k] >= target) return;
+                const per = new Map();
+                for (let q = 0; q < Math.min(n, slots.length * 4); q++) {
+                    const at = slots[Math.floor((q + 0.5) * slots.length / Math.min(n, slots.length * 4))];
+                    per.set(at, (per.get(at) || 0) + 1);
+                }
+                const chars = [...text];
+                el.textContent = chars.map((c, i) => (per.has(i) ? KASHIDA.repeat(per.get(i)) : '') + c).join('');
+            });
+        }
+
+        let kashidaResizeTimer;
+        window.addEventListener('resize', () => {
+            clearTimeout(kashidaResizeTimer);
+            kashidaResizeTimer = setTimeout(() => {
+                document.querySelectorAll('.task-row div:not(.hidden) [data-hem]').forEach(el => {
+                    const box = el.parentElement.parentElement;
+                    if (box && !box.dataset.kDone) { box.dataset.kDone = '1'; applyKashida(box); }
+                });
+                document.querySelectorAll('[data-k-done]').forEach(b => delete b.dataset.kDone);
+            }, 200);
+        });
 
         function calculateSectionStreak(sectionKey) {
             let streak = 0;
@@ -1602,6 +1659,12 @@
                 if (targetDate < getTodayStr() && sunnah.currentDayIndex === status.dayIdx && sunnah.currentDayIndex < sunnah.planDays.length - 1) {
                     sunnah.currentDayIndex++;
                     sunnah.currentDayAssignedDate = getTodayStr();
+                    // ورد اليوم كان قد نزل مكرراً لورد أمس غير المنجز: ينتقل إلى الورد التالي ما لم يبدأ فيه
+                    const todayStatus = sunnah.dailyTasksStatus?.[getTodayStr()];
+                    if (todayStatus && todayStatus.dayIdx === status.dayIdx
+                        && !['hifz', 'rabt', 'murajaah', 'sard', 'rest'].some(k => todayStatus[k])) {
+                        todayStatus.dayIdx = sunnah.currentDayIndex;
+                    }
                 }
                 showToast(`بارك الله فيك! أتممت ورد ${currentDay.dayLabel}`);
             } else {
@@ -2127,8 +2190,8 @@
                     if (ajuz) {
                         return `
                             <div data-verse-row class="grid grid-cols-1 sm:grid-cols-2 gap-1 sm:gap-6 py-1 border-b last:border-b-0 border-slate-200/50 dark:border-slate-700/40 font-serif text-xs sm:text-[13.5px] ${isDone ? 'text-slate-400 dark:text-slate-500' : 'text-slate-800 dark:text-slate-100'}">
-                                <p class="text-right">${toArabicDigits(sadr)}</p>
-                                <p class="text-left sm:text-left">${toArabicDigits(ajuz)}</p>
+                                <p data-hem class="text-right">${toArabicDigits(sadr)}</p>
+                                <p data-hem class="text-left sm:text-left">${toArabicDigits(ajuz)}</p>
                             </div>
                         `;
                     }
@@ -4641,7 +4704,7 @@ ${isWirdOn('courses') ? `
                 parts.forEach((pEl, i) => {
                     const clone = pEl.cloneNode(true);
                     clone.querySelectorAll('.select-none').forEach(n => n.remove());
-                    const t = clone.textContent.replace(/\s+/g, ' ').trim();
+                    const t = clone.textContent.replace(/\u0640/g, '').replace(/\s+/g, ' ').trim();
                     // العجز في سطر تحت الصدر مع إزاحة، ليظهر البيت كما يُكتب
                     if (t) lines.push(i > 0 ? '          ' + t : t);
                 });
