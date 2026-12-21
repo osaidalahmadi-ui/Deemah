@@ -1470,6 +1470,13 @@
             const sunnah = appState.sections.sunnah;
             const today = getTodayStr();
             if (!sunnah.dailyTasksStatus) sunnah.dailyTasksStatus = {};
+            // تصحيح: بطاقة اليوم العالقة على ورد سبق إنجازه (نزلت مكررة لورد أمس) تنتقل إلى الورد الحالي
+            const todayStatus = sunnah.dailyTasksStatus[today];
+            if (todayStatus && todayStatus.dayIdx < sunnah.currentDayIndex
+                && sunnah.logs.some(l => l.dayIdx === todayStatus.dayIdx && l.date < today)
+                && !['hifz', 'rabt', 'murajaah', 'sard', 'rest'].some(k => todayStatus[k])) {
+                todayStatus.dayIdx = sunnah.currentDayIndex;
+            }
             if (!sunnah.dailyTasksStatus[dateStr]) {
                 const diffFromToday = getCalendarDaysDiff(dateStr, today);
                 if (diffFromToday > 0) {
