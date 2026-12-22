@@ -1738,13 +1738,19 @@
             return frozen
                 .map(t => ({ t, item: (section.items || []).find(i => i.id === t.itemId) }))
                 .filter(x => x.item)
-                .map(({ t, item }) => ({ ...t, contentLines: extractSliceFromLines(item[textKey], t.sliceStart, t.sliceEnd) }));
+                .map(({ t, item }) => {
+                    // اسم الباب يُحسب عند العرض لا عند التجميد، فيظهر حتى لو أُضيفت الأبواب بعد بدء اليوم
+                    const base = t.baseLabel ?? t.label;
+                    const chapter = textKey === 'contentText' && !(t.kind === 'new_rabt' && item.dailyRabt)
+                        ? getChapterLabel(item, t.sliceStart, t.sliceEnd) : '';
+                    return { ...t, baseLabel: base, label: base + chapter, contentLines: extractSliceFromLines(item[textKey], t.sliceStart, t.sliceEnd) };
+                });
         }
 
         function freezeDayTasks(section, tasks, dateStr) {
             if (!section.dayTasks) section.dayTasks = {};
             if (!section.dayTasks[dateStr]) {
-                section.dayTasks[dateStr] = tasks.map(({ contentLines, ...rest }) => rest);
+                section.dayTasks[dateStr] = tasks.map(({ contentLines, ...rest }) => ({ ...rest, label: rest.baseLabel ?? rest.label }));
             }
         }
 
@@ -1782,6 +1788,7 @@
                     kind: 'new_hifz',
                     sliceStart: start, sliceEnd: end,
                     isPoetry: false,
+                    baseLabel: `حفظ جديد: ${item.name} (${unit} ${toArabicDigits(start)}–${toArabicDigits(end)})`,
                     label: `حفظ جديد: ${item.name} (${unit} ${toArabicDigits(start)}–${toArabicDigits(end)})${getChapterLabel(item, start, end)}`,
                     subLabel: `${item.author ? item.author + ' • ' : ''}التقدم: ${toArabicDigits(item.currentProgress)} من ${toArabicDigits(item.totalItems)} ${unit}`,
                     contentLines: dailyLines
@@ -1800,6 +1807,7 @@
                         kind: 'new_rabt',
                         sliceStart: rabtStart, sliceEnd: rabtEnd,
                         isPoetry: false,
+                        baseLabel: `ربط (${item.name}): ${rabtDesc}`,
                         label: `ربط (${item.name}): ${rabtDesc}${item.dailyRabt ? '' : getChapterLabel(item, rabtStart, rabtEnd)}`,
                         subLabel: '',
                         contentLines: rabtLines
@@ -1826,6 +1834,7 @@
                         takeAmount: take,
                         revStart,
                         isPoetry: false,
+                        baseLabel: `مراجعة متن محفوظ: ${mItem.name} (${unit} ${toArabicDigits(revStart)}–${toArabicDigits(revEnd)})`,
                         label: `مراجعة متن محفوظ: ${mItem.name} (${unit} ${toArabicDigits(revStart)}–${toArabicDigits(revEnd)})${getChapterLabel(mItem, revStart, revEnd)}`,
                         subLabel: `${mItem.author ? mItem.author + ' • ' : ''}من المحفوظ السابق (${toArabicDigits(mItem.totalItems)} ${unit})`,
                         contentLines: revLines
