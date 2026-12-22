@@ -1373,8 +1373,8 @@
                 const n = Math.floor((target - widths[k]) / tw);
                 if (!slots.length || n <= 0 || widths[k] >= target) return;
                 const per = new Map();
-                for (let q = 0; q < Math.min(n, slots.length * 4); q++) {
-                    const at = slots[Math.floor((q + 0.5) * slots.length / Math.min(n, slots.length * 4))];
+                for (let q = 0; q < Math.min(n, slots.length * 2); q++) {
+                    const at = slots[Math.floor((q + 0.5) * slots.length / Math.min(n, slots.length * 2))];
                     per.set(at, (per.get(at) || 0) + 1);
                 }
                 const chars = [...text];
@@ -1743,7 +1743,7 @@
                     const base = t.baseLabel ?? t.label;
                     const chapter = textKey === 'contentText' && !(t.kind === 'new_rabt' && item.dailyRabt)
                         ? getChapterLabel(item, t.sliceStart, t.sliceEnd) : '';
-                    return { ...t, baseLabel: base, label: base + chapter, contentLines: extractSliceFromLines(item[textKey], t.sliceStart, t.sliceEnd) };
+                    return { ...t, baseLabel: base, label: base + chapter, contentLines: textKey === 'contentText' ? withChapterHeadings(item, extractSliceFromLines(item[textKey], t.sliceStart, t.sliceEnd), t.sliceStart) : extractSliceFromLines(item[textKey], t.sliceStart, t.sliceEnd) };
                 });
         }
 
@@ -1791,7 +1791,7 @@
                     baseLabel: `حفظ جديد: ${item.name} (${unit} ${toArabicDigits(start)}–${toArabicDigits(end)})`,
                     label: `حفظ جديد: ${item.name} (${unit} ${toArabicDigits(start)}–${toArabicDigits(end)})${getChapterLabel(item, start, end)}`,
                     subLabel: `${item.author ? item.author + ' • ' : ''}التقدم: ${toArabicDigits(item.currentProgress)} من ${toArabicDigits(item.totalItems)} ${unit}`,
-                    contentLines: dailyLines
+                    contentLines: withChapterHeadings(item, dailyLines, start)
                 });
 
                 if (item.currentProgress > 0 && cfg.rabtMode !== 'none') {
@@ -1810,7 +1810,7 @@
                         baseLabel: `ربط (${item.name}): ${rabtDesc}`,
                         label: `ربط (${item.name}): ${rabtDesc}${item.dailyRabt ? '' : getChapterLabel(item, rabtStart, rabtEnd)}`,
                         subLabel: '',
-                        contentLines: rabtLines
+                        contentLines: withChapterHeadings(item, rabtLines, rabtStart)
                     });
                 }
             });
@@ -1837,7 +1837,7 @@
                         baseLabel: `مراجعة متن محفوظ: ${mItem.name} (${unit} ${toArabicDigits(revStart)}–${toArabicDigits(revEnd)})`,
                         label: `مراجعة متن محفوظ: ${mItem.name} (${unit} ${toArabicDigits(revStart)}–${toArabicDigits(revEnd)})${getChapterLabel(mItem, revStart, revEnd)}`,
                         subLabel: `${mItem.author ? mItem.author + ' • ' : ''}من المحفوظ السابق (${toArabicDigits(mItem.totalItems)} ${unit})`,
-                        contentLines: revLines
+                        contentLines: withChapterHeadings(mItem, revLines, revStart)
                     });
                 }
             }
@@ -2201,8 +2201,13 @@
             const hasLines = Array.isArray(contentLines) && contentLines.length > 0;
             const uid = 'txt_' + Math.random().toString(36).slice(2, 9);
 
-            const renderedLines = hasLines ? contentLines.map((line, i) => {
-                if (isPoetry) {
+            let lineNo = 0;
+            const renderedLines = hasLines ? contentLines.map((line) => {
+                if (line.startsWith('## ')) {
+                    return `<p class="pt-2 pb-1 text-xs sm:text-[13px] font-bold text-sky-700 dark:text-sky-300 border-b border-sky-200/70 dark:border-sky-800/50">${toArabicDigits(line.slice(3))}</p>`;
+                }
+                const i = lineNo++;
+                if (isPoetry || line.includes('***')) {
                     const { sadr, ajuz } = splitHemistichs(line);
                     if (ajuz) {
                         return `
@@ -3282,6 +3287,18 @@ ${isWirdOn('courses') ? `
             });
             chapters.filter(c => c.start > lines.length).forEach(c => out.push('## ' + c.title));
             return out.join('\n');
+        }
+
+        // يضع عنوان كل باب في موضعه بين أسطر الورد (سطر يبدأ بـ ## ويعرضه العارض عنواناً)
+        function withChapterHeadings(item, lines, start) {
+            const chapters = item?.chapters || [];
+            if (!chapters.length || !lines.length) return lines;
+            const out = [];
+            lines.forEach((l, i) => {
+                chapters.filter(c => c.start === start + i).forEach(c => out.push('## ' + c.title));
+                out.push(l);
+            });
+            return out;
         }
 
         // اسم الباب (أو الأبواب) الذي يقع فيه المقدار من start إلى end
