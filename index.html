@@ -1782,7 +1782,7 @@
                     kind: 'new_hifz',
                     sliceStart: start, sliceEnd: end,
                     isPoetry: false,
-                    label: `حفظ جديد: ${item.name} (${unit} ${toArabicDigits(start)}–${toArabicDigits(end)})`,
+                    label: `حفظ جديد: ${item.name} (${unit} ${toArabicDigits(start)}–${toArabicDigits(end)})${getChapterLabel(item, start, end)}`,
                     subLabel: `${item.author ? item.author + ' • ' : ''}التقدم: ${toArabicDigits(item.currentProgress)} من ${toArabicDigits(item.totalItems)} ${unit}`,
                     contentLines: dailyLines
                 });
@@ -1800,7 +1800,7 @@
                         kind: 'new_rabt',
                         sliceStart: rabtStart, sliceEnd: rabtEnd,
                         isPoetry: false,
-                        label: `ربط (${item.name}): ${rabtDesc}`,
+                        label: `ربط (${item.name}): ${rabtDesc}${item.dailyRabt ? '' : getChapterLabel(item, rabtStart, rabtEnd)}`,
                         subLabel: '',
                         contentLines: rabtLines
                     });
@@ -1826,7 +1826,7 @@
                         takeAmount: take,
                         revStart,
                         isPoetry: false,
-                        label: `مراجعة متن محفوظ: ${mItem.name} (${unit} ${toArabicDigits(revStart)}–${toArabicDigits(revEnd)})`,
+                        label: `مراجعة متن محفوظ: ${mItem.name} (${unit} ${toArabicDigits(revStart)}–${toArabicDigits(revEnd)})${getChapterLabel(mItem, revStart, revEnd)}`,
                         subLabel: `${mItem.author ? mItem.author + ' • ' : ''}من المحفوظ السابق (${toArabicDigits(mItem.totalItems)} ${unit})`,
                         contentLines: revLines
                     });
@@ -3172,8 +3172,8 @@ ${isWirdOn('courses') ? `
                                 ${renderNumberStepper('currentProgress', 0, 0, 9999, 1)}
                             </div>
                             <div class="sm:col-span-2 lg:col-span-3">
-                                <label class="block text-xs font-semibold mb-1.5">نص المتن (اختياري — ضع كل سطر أو فقرة في سطر مستقل لينزل ورد اليوم تلقائياً)</label>
-                                <textarea name="contentText" rows="4" placeholder="اكتب أو الصق نص المتن هنا، كل فقرة أو سطر في سطر جديد..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-sm font-serif leading-relaxed"></textarea>
+                                <label class="block text-xs font-semibold mb-1.5">نص المتن (اختياري — ضع كل سطر أو فقرة في سطر مستقل لينزل ورد اليوم تلقائياً. وللأبواب اكتب سطر العنوان بعد علامة <span class="font-mono text-sky-600 dark:text-sky-400">##</span>)</label>
+                                <textarea name="contentText" rows="4" placeholder="## باب الكلام&#10;اكتب أو الصق نص المتن هنا، كل فقرة أو سطر في سطر جديد، وأبياته تحت عنوان بابه..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent text-sm font-serif leading-relaxed"></textarea>
                             </div>
                         </div>
                         <div class="flex justify-end pt-1">
@@ -3204,7 +3204,7 @@ ${isWirdOn('courses') ? `
                                                 ${item.author ? `<span class="text-xs text-slate-400">• ${toArabicDigits(item.author)}</span>` : ''}
                                                 ${statusBadge}
                                             </div>
-                                            <p class="text-[11px] text-slate-500 mt-0.5">${toArabicDigits(item.currentProgress)} / ${toArabicDigits(item.totalItems)} ${item.unit}${item.status !== 'memorized' ? ` • المقدار اليومي: ${toArabicDigits(cfg.dailyNew || 5)} ${item.unit}` : ''}</p>
+                                            <p class="text-[11px] text-slate-500 mt-0.5">${toArabicDigits(item.currentProgress)} / ${toArabicDigits(item.totalItems)} ${item.unit}${item.status !== 'memorized' ? getChapterLabel(item, item.currentProgress + 1, item.currentProgress + 1) : ''}${item.status !== 'memorized' ? ` • المقدار اليومي: ${toArabicDigits(cfg.dailyNew || 5)} ${item.unit}` : ''}</p>
                                         </div>
                                         <div class="flex items-center gap-1 shrink-0">
                                             <button type="button" onclick="moveQueueItem('mutun', ${idx}, -1)" title="تقديم" class="btn-press w-7 h-7 rounded-lg bg-sand-50 dark:bg-sand-900/50 border border-slate-200 dark:border-slate-700 text-xs font-bold hover:border-sky-400">▲</button>
@@ -3231,6 +3231,60 @@ ${isWirdOn('courses') ? `
             if (progressGroup) {
                 progressGroup.classList.toggle('hidden', status !== 'active');
             }
+        }
+
+        // ===== أبواب المتون =====
+        // سطر العنوان يبدأ بـ ## (والرقم قبل النقطتين اختياري لتحديد بداية الباب: ## ٣٠: باب كذا).
+        // العناوين لا تُحسب من العدد، وتُحفظ في item.chapters = [{ title, start }]
+        function parseChapteredText(raw, unit) {
+            const lines = (raw || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+            const segs = [{ title: null, start: null, lines: [] }];
+            lines.forEach(l => {
+                const h = /^#{1,6}\s*(.*)$/.exec(l);
+                if (!h) { segs[segs.length - 1].lines.push(l); return; }
+                const t = h[1].trim();
+                if (!t) return;
+                const em = /^([0-9٠-٩]+)\s*[:：]\s*(.+)$/.exec(t);
+                const num = em ? Number(em[1].replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))) : null;
+                segs.push({ title: em ? em[2].trim() : t, start: num, lines: [] });
+            });
+            const out = [];
+            const chapters = [];
+            segs.forEach(seg => {
+                let segLines = seg.lines;
+                if (unit === 'بيت') segLines = formatHemistichLinesToPairedVerses(segLines.join('\n')).split('\n').filter(Boolean);
+                if (seg.title !== null) chapters.push({ title: seg.title, start: seg.start || out.length + 1 });
+                out.push(...segLines);
+            });
+            chapters.sort((a, b) => a.start - b.start);
+            return { text: out.join('\n'), chapters, count: out.length };
+        }
+
+        // النص مع عناوين الأبواب، لعرضه في نافذة التعديل
+        function getTextWithChapters(item) {
+            const chapters = item.chapters || [];
+            if (!chapters.length) return item.contentText || '';
+            const lines = (item.contentText || '').split(/\r?\n/).filter(l => l.trim());
+            if (!lines.length) return chapters.map(c => `## ${toArabicDigits(c.start)}: ${c.title}`).join('\n');
+            const out = [];
+            lines.forEach((l, i) => {
+                chapters.filter(c => c.start === i + 1).forEach(c => out.push('## ' + c.title));
+                out.push(l);
+            });
+            chapters.filter(c => c.start > lines.length).forEach(c => out.push('## ' + c.title));
+            return out.join('\n');
+        }
+
+        // اسم الباب (أو الأبواب) الذي يقع فيه المقدار من start إلى end
+        function getChapterLabel(item, start, end) {
+            const chapters = item?.chapters || [];
+            if (!chapters.length) return '';
+            let current = null;
+            chapters.forEach(c => { if (c.start <= start) current = c; });
+            const list = [current, ...chapters.filter(c => c.start > start && c.start <= end)].filter(Boolean);
+            if (!list.length) return '';
+            const names = list.length > 2 ? [list[0], list[list.length - 1]] : list;
+            return ' • ' + names.map(c => c.title).join(' ← ');
         }
 
         function formatHemistichLinesToPairedVerses(rawText) {
@@ -3282,9 +3336,9 @@ ${isWirdOn('courses') ? `
         function addMutunItem(e) {
             e.preventDefault();
             const fd = new FormData(e.target);
-            let contentText = (fd.get('contentText') || '').trim();
-            if (fd.get('unit') === 'بيت') contentText = formatHemistichLinesToPairedVerses(contentText);
-            const linesCount = contentText ? contentText.split(/\r?\n/).map(l => l.trim()).filter(Boolean).length : 0;
+            const parsedText = parseChapteredText(fd.get('contentText'), fd.get('unit'));
+            const contentText = parsedText.text;
+            const linesCount = parsedText.count;
             const totalItems = linesCount > 0 ? linesCount : (Number(fd.get('totalItems')) || 50);
             const status = fd.get('status') || 'queued';
             let currentProgress = 0;
@@ -3305,6 +3359,7 @@ ${isWirdOn('courses') ? `
                 currentProgress,
                 dailyAmount: Number(appState.sections.mutun.config?.dailyNew) || 5,
                 contentText,
+                chapters: parsedText.chapters,
                 reviewCursor: 0
             });
             saveState();
@@ -3506,7 +3561,7 @@ ${isWirdOn('courses') ? `
         }
 
         const EDIT_ITEM_KINDS = {
-            mutun: { heading: 'تعديل المتن', name: 'name', author: 'author', total: 'totalItems', text: 'contentText', nameLabel: 'اسم المتن', authorLabel: 'المؤلف (اختياري)', totalLabel: 'إجمالي العدد', textLabel: 'نص المتن (اختياري)', done: 'تم حفظ تعديل المتن' },
+            mutun: { heading: 'تعديل المتن', name: 'name', author: 'author', total: 'totalItems', text: 'contentText', nameLabel: 'اسم المتن', authorLabel: 'المؤلف (اختياري)', totalLabel: 'إجمالي العدد', textLabel: 'نص المتن (اختياري) — عناوين الأبواب في أسطر تبدأ بـ ##', done: 'تم حفظ تعديل المتن' },
             poetry: { heading: 'تعديل القصيدة', name: 'title', author: 'poet', total: 'totalVerses', text: 'versesText', nameLabel: 'العنوان', authorLabel: 'الناظم / الشاعر (اختياري)', totalLabel: 'إجمالي الأبيات', textLabel: 'نص القصيدة (اختياري)', done: 'تم حفظ تعديل القصيدة' }
         };
         let editingItem = null;
@@ -3529,7 +3584,7 @@ ${isWirdOn('courses') ? `
             el('unit-field').classList.toggle('hidden', kind !== 'mutun');
             el('total').value = item[k.total];
             el('progress').value = item.currentProgress || 0;
-            el('text').value = item[k.text] || '';
+            el('text').value = kind === 'mutun' ? getTextWithChapters(item) : (item[k.text] || '');
             toggleEditItemFields();
             const modal = document.getElementById('edit-item-modal');
             modal.classList.remove('hidden');
@@ -3560,10 +3615,20 @@ ${isWirdOn('courses') ? `
             if (!name) return showToast('اكتب الاسم أولاً', 'error');
 
             let text = val('text').trim();
-            const textChanged = text !== (item[k.text] || '').trim();
+            const original = (kind === 'mutun' ? getTextWithChapters(item) : (item[k.text] || '')).trim();
+            const textChanged = text !== original;
             let total = Math.max(1, parseInt(val('total')) || item[k.total]);
-            if (textChanged && text) {
-                if (kind === 'poetry') text = formatHemistichLinesToPairedVerses(text);
+            if (kind === 'mutun') {
+                if (textChanged || val('unit') !== (item.unit || 'سطر')) {
+                    const parsed = parseChapteredText(text, val('unit'));
+                    text = parsed.text;
+                    item.chapters = parsed.chapters;
+                    if (parsed.count > 0) total = parsed.count;
+                } else {
+                    text = (item.contentText || '').trim();
+                }
+            } else if (textChanged && text) {
+                text = formatHemistichLinesToPairedVerses(text);
                 total = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean).length;
             }
             const status = val('status');
