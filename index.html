@@ -4388,24 +4388,6 @@ ${isWirdOn('courses') ? `
                         </div>`)}
 
                     <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                        ${card('الأشعار والقصائد', 'text-purple-700 dark:text-purple-300', `
-                            <div class="grid grid-cols-2 gap-3">
-                                ${big(num(poemVerses), 'بيتًا محفوظًا', 'text-purple-700 dark:text-purple-300')}
-                                ${big(`${num(poemsDone)} <span class="text-sm font-semibold text-slate-400">من ${num(poems.length)}</span>`, 'قصيدة محفوظة', 'text-slate-800 dark:text-slate-100')}
-                            </div>
-                            ${details(`قيد الحفظ (${num(poemsActive.length)})`, itemRows(poemsActive, i => i.title, () => 'بيت', i => i.totalVerses))}
-                            ${details(`القصائد المحفوظة (${num(poemsDone)})`, itemRows(poems.filter(i => i.status === 'memorized'), i => i.title, () => 'بيت', i => i.totalVerses))}
-                        `)}
-
-                        ${card('المتون العلمية', 'text-sky-700 dark:text-sky-300', `
-                            <div class="grid grid-cols-2 gap-3">
-                                ${big(num(mutunDone) + ` <span class="text-sm font-semibold text-slate-400">من ${num(mutun.length)}</span>`, 'متنًا محفوظًا', 'text-sky-700 dark:text-sky-300')}
-                                <div><p class="text-sm font-bold text-slate-800 dark:text-slate-100 leading-snug">${unitsText}</p><p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5">المحفوظ حتى الآن</p></div>
-                            </div>
-                            ${details(`قيد الحفظ (${num(mutunActive.length)})`, itemRows(mutunActive, i => i.name, i => i.unit || 'سطر', i => i.totalItems))}
-                            ${details(`المتون المحفوظة (${num(mutunDone)})`, itemRows(mutun.filter(i => i.status === 'memorized'), i => i.name, i => i.unit || 'سطر', i => i.totalItems))}
-                        `)}
-
                         ${card('الورد القرآني', 'text-emerald-700 dark:text-emerald-300', `
                             <div class="grid grid-cols-2 gap-3">
                                 ${big(num(q.khatmahCount || 0), 'ختمة مكتملة', 'text-amber-600 dark:text-amber-400')}
@@ -4420,6 +4402,24 @@ ${isWirdOn('courses') ? `
                                 ${big(`${num(sunnah.currentDayIndex)} <span class="text-sm font-semibold text-slate-400">من ${num(sunnah.planDays.length)} يومًا</span>`, 'اليوم الحالي من الخطة', 'text-slate-800 dark:text-slate-100')}
                             </div>
                             ${bar(sunnahPct, 'bg-amber-500')}
+                        `)}
+
+                        ${card('المتون العلمية', 'text-sky-700 dark:text-sky-300', `
+                            <div class="grid grid-cols-2 gap-3">
+                                ${big(num(mutunDone) + ` <span class="text-sm font-semibold text-slate-400">من ${num(mutun.length)}</span>`, 'متنًا محفوظًا', 'text-sky-700 dark:text-sky-300')}
+                                <div><p class="text-sm font-bold text-slate-800 dark:text-slate-100 leading-snug">${unitsText}</p><p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5">المحفوظ حتى الآن</p></div>
+                            </div>
+                            ${details(`قيد الحفظ (${num(mutunActive.length)})`, itemRows(mutunActive, i => i.name, i => i.unit || 'سطر', i => i.totalItems))}
+                            ${details(`المتون المحفوظة (${num(mutunDone)})`, itemRows(mutun.filter(i => i.status === 'memorized'), i => i.name, i => i.unit || 'سطر', i => i.totalItems))}
+                        `)}
+
+                        ${card('الأشعار والقصائد', 'text-purple-700 dark:text-purple-300', `
+                            <div class="grid grid-cols-2 gap-3">
+                                ${big(num(poemVerses), 'بيتًا محفوظًا', 'text-purple-700 dark:text-purple-300')}
+                                ${big(`${num(poemsDone)} <span class="text-sm font-semibold text-slate-400">من ${num(poems.length)}</span>`, 'قصيدة محفوظة', 'text-slate-800 dark:text-slate-100')}
+                            </div>
+                            ${details(`قيد الحفظ (${num(poemsActive.length)})`, itemRows(poemsActive, i => i.title, () => 'بيت', i => i.totalVerses))}
+                            ${details(`القصائد المحفوظة (${num(poemsDone)})`, itemRows(poems.filter(i => i.status === 'memorized'), i => i.title, () => 'بيت', i => i.totalVerses))}
                         `)}
                     </div>
 
