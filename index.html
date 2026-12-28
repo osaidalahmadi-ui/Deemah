@@ -1695,8 +1695,11 @@
                 const take = Math.min(remaining, item[totalKey] - cursor);
                 // لا يُبدأ عنصر جديد ببيت أو بضعة أبيات من فضلة حصة اليوم
                 if (plan.length && cursor === 0 && take < Math.min(5, item[totalKey])) break;
-                plan.push({ id: item.id, start: cursor + 1, take });
-                remaining -= take;
+                // إن بقي من القصيدة أو المتن أقل من ٥ بعد حصة اليوم فيُضم إلى ورد اليوم بدل أن يُترك لغد
+                const tail = item[totalKey] - cursor - take;
+                const used = tail > 0 && tail < 5 ? take + tail : take;
+                plan.push({ id: item.id, start: cursor + 1, take: used });
+                remaining -= used;
             }
             return plan;
         }
